@@ -26,6 +26,7 @@ Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed
 
 1. Place the image under `public/assets/images/`.
 2. Add an entry to `public/assets/js/portfolio-data.js` with `src`, `alt`, `category` (`weddings`, `portraits`, or `creative`), and `title`.
+3. Use clean photographs only. Do not add preview banners or collages with overlaid words.
 
 ## Local preview
 

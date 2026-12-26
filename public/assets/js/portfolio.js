@@ -15,6 +15,13 @@
       : items.filter(function (item) { return item.category === category; });
 
     grid.innerHTML = "";
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "portfolio-empty";
+      empty.textContent = "New work for this collection is coming soon. Inquire if you would like to plan a session.";
+      grid.appendChild(empty);
+      return;
+    }
     visible.forEach(function (item, index) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -79,5 +86,10 @@
     if (e.key === "ArrowRight") step(1);
   });
 
-  render("all");
+  const requested = new URLSearchParams(window.location.search).get("filter");
+  const initial = ["weddings", "portraits", "creative"].includes(requested) ? requested : "all";
+  filters.forEach(function (btn) {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === initial));
+  });
+  render(initial);
 })();

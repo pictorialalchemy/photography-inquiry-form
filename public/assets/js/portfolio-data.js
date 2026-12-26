@@ -70,23 +70,8 @@ window.PA_PORTFOLIO = [
     alt: "Black and white photograph of a couple kissing during a sparkler exit",
     category: "weddings",
     title: "Sparkler exit"
-  },
-  {
-    src: "/assets/images/categories/cat-engagements.jpg",
-    alt: "Collage of engagement portraits showing couples embracing and holding hands",
-    category: "weddings",
-    title: "Engagement sessions"
-  },
-  {
-    src: "/assets/images/categories/cat-portraits.jpg",
-    alt: "Collage of creative portrait sessions with four women in distinct looks",
-    category: "portraits",
-    title: "Portrait sessions"
-  },
-  {
-    src: "/assets/images/categories/cat-events.jpg",
-    alt: "Collage of event photography including markets, receptions, panels, and live music",
-    category: "creative",
-    title: "Events and creative coverage"
   }
+  // Portraits and Creative currently have no clean, text-free photographs.
+  // Add new entries here with category "portraits" or "creative".
+  // Do not use preview banners or collages with overlaid words.
 ];

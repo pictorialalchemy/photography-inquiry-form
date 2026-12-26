@@ -149,14 +149,15 @@ textarea {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 18px;
 }
 
 .site-nav a {
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #d8cfc3;
+  white-space: nowrap;
 }
 
 .site-nav a:hover,
@@ -254,7 +255,11 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 28%;
+}
+
+.hero-wedding .hero-media img {
+  object-position: center 18%;
 }
 
 .hero-media::after {
@@ -262,7 +267,7 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(20, 17, 14, 0.18) 0%, rgba(20, 17, 14, 0.28) 40%, rgba(20, 17, 14, 0.82) 100%);
+    linear-gradient(180deg, rgba(20, 17, 14, 0.12) 0%, rgba(20, 17, 14, 0.22) 42%, rgba(20, 17, 14, 0.74) 100%);
 }
 
 .hero-copy {
@@ -644,6 +649,51 @@ textarea:focus {
 
 .portfolio-item:hover img { transform: scale(1.04); }
 
+.portfolio-empty {
+  grid-column: 1 / -1;
+  padding: 36px 28px;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.creative-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.creative-card {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  padding: 28px;
+}
+
+.creative-card h3 {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+#contact {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.contact-panel {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.contact-panel .eyebrow { color: var(--gold-2); }
+.contact-panel a:hover { color: var(--gold-2); }
+
+.contact-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
 .lightbox {
   position: fixed;
   inset: 0;
@@ -806,9 +856,10 @@ textarea:focus {
   }
 
   .portfolio-grid { grid-template-columns: 1fr 1fr; }
+  .creative-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 980px) {
   .nav-toggle { display: inline-flex; }
 
   .site-nav {
@@ -830,12 +881,6 @@ textarea:focus {
   .site-nav a {
     padding: 14px 4px;
     border-bottom: 1px solid var(--line-light);
-  }
-
-  .nav-cta {
-    margin-top: 12px;
-    text-align: center;
-    border-bottom: 1px solid var(--gold) !important;
   }
 
   .hero { min-height: 78svh; }
