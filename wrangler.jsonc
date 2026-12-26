@@ -1,0 +1,18 @@
+{
+  // Workers Builds runs `npx wrangler versions upload` / `npx wrangler deploy`.
+  // Pages continues to deploy from the dashboard: output directory `public`, Functions in `functions/`.
+  "name": "photography-inquiry-form",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-26",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  }
+}

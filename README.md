@@ -9,6 +9,8 @@ Production static site for [pictorialalchemy.com](https://pictorialalchemy.com),
 - **Functions:** `functions/` (inquiry endpoint at `/api/submit`)
 - **Root directory:** repository root
 
+Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. That Worker serves `public/` and handles `/api/submit` with the same inquiry fields. Keep `RESEND_API_KEY` on both the Pages project and the Worker.
+
 `functions/api/submit.js` expects these form fields:
 
 - `session` (required)
