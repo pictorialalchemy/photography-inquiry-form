@@ -22,6 +22,15 @@ Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. Th
 
 Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed.
 
+## Homepage hero image
+
+The homepage hero currently uses `/assets/images/home-hero/hero-11.jpg` because every clean, text-free photograph in `public/assets/` is a wedding image. When a non-wedding creative hero photograph is available:
+
+1. Save it as `/public/assets/images/home-hero/hero-creative.jpg` (or another clean filename).
+2. In `public/index.html`, replace `/assets/images/home-hero/hero-11.jpg` in the hero `<img>`, `og:image`, `twitter:image`, and JSON-LD `image` fields.
+
+Do not use preview banners or collages with overlaid words.
+
 ## Adding portfolio photos
 
 1. Place the image under `public/assets/images/`.
