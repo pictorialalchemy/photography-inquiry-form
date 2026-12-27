@@ -1,10 +1,21 @@
 /* Built-in portfolio seed used when MEDIA_BUCKET has no manifest.json yet.
    Keep this aligned with public/assets/js/portfolio-data.js. */
 
+export const DEFAULT_PORTFOLIO_COVER = {
+  src: "/assets/images/portfolio/portfolio-cover.webp",
+  alt: "Portrait of a man in a burgundy coat outdoors",
+  r2Key: "",
+};
+
 export const DEFAULT_MANIFEST = {
   version: 1,
   updatedAt: "2026-12-27T00:00:00.000Z",
   categories: ["creative", "weddings"],
+  portfolioCover: {
+    src: "/assets/images/portfolio/portfolio-cover.webp",
+    alt: "Portrait of a man in a burgundy coat outdoors",
+    r2Key: "",
+  },
   photos: [
     {
       "id": "creative24",

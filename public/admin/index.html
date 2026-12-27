@@ -42,11 +42,25 @@
     </section>
 
     <section id="managerView" hidden>
+      <div class="cover-bar" id="coverBar">
+        <img id="coverPreview" src="/assets/images/portfolio/portfolio-cover.webp" alt="Current portfolio cover" />
+        <div class="cover-bar-copy">
+          <p class="eyebrow">Portfolio Cover</p>
+          <h2>Banner at the top of /portfolio</h2>
+          <p class="lede">Upload a new cover, promote any library photograph, or restore the default outdoor portrait.</p>
+          <div class="manager-actions">
+            <button class="gold-btn" id="uploadCoverBtn" type="button">Upload New Cover</button>
+            <button class="ghost-btn" id="resetCoverBtn" type="button">Reset to Default</button>
+          </div>
+        </div>
+        <input id="coverFileInput" type="file" accept="image/*" hidden />
+      </div>
+
       <div class="manager-head">
         <div>
           <p class="eyebrow">Studio library</p>
           <h1>Organize photographs</h1>
-          <p class="lede">Drag to reorder. Toggle Home, Weddings, or Creative to choose carousel photographs.</p>
+          <p class="lede">Drag to reorder. Toggle Home, Weddings, Creative, or Portfolio Cover.</p>
         </div>
         <div class="manager-actions">
           <button class="gold-btn" id="saveBtn" type="button">Save / Publish</button>

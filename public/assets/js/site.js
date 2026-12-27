@@ -90,6 +90,7 @@
   initInquiryModal();
   const startSlideshows = function () {
     document.querySelectorAll("[data-hero-slideshow]").forEach(setupHeroSlideshow);
+    setupCreativeCardFade();
   };
   if (window.PA_PORTFOLIO_READY && typeof window.PA_PORTFOLIO_READY.then === "function") {
     window.PA_PORTFOLIO_READY.then(startSlideshows, startSlideshows);
@@ -354,5 +355,159 @@
       slide.setAttribute("aria-hidden", i === index ? "false" : "true");
     });
     startTimer();
+  }
+
+  function setupCreativeCardFade() {
+    const cards = Array.from(document.querySelectorAll('.category-showcase .category-grid .category-card[data-creative-fade]'));
+    if (cards.length < 2) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const intervalMs = 4500;
+    const fadeMs = 1000;
+    const pool = creativePhotoPool();
+    if (pool.length < cards.length) return;
+
+    const state = cards.map(function (card, index) {
+      const images = Array.from(card.querySelectorAll("img"));
+      if (images.length < 2) {
+        const overlay = document.createElement("img");
+        overlay.className = "category-card-img";
+        overlay.alt = "";
+        overlay.setAttribute("aria-hidden", "true");
+        card.appendChild(overlay);
+        images.push(overlay);
+      }
+      images.forEach(function (img) { img.classList.add("category-card-img"); });
+      const active = images.find(function (img) { return img.classList.contains("is-active"); }) || images[0];
+      images.forEach(function (img) {
+        const isActive = img === active;
+        img.classList.toggle("is-active", isActive);
+        img.setAttribute("aria-hidden", isActive ? "false" : "true");
+      });
+      return {
+        card: card,
+        images: images,
+        activeIndex: images.indexOf(active),
+        currentSrc: active.getAttribute("src") || "",
+        fading: false,
+        pendingSrc: "",
+        startDelay: intervalMs + index * 1500,
+        startTimer: null,
+        intervalTimer: null,
+      };
+    });
+
+    seedUniquePhotos(state, pool);
+
+    if (reduceMotion) return;
+
+    function startCardTimers() {
+      state.forEach(function (cardState) {
+        if (cardState.intervalTimer || cardState.startTimer) return;
+        cardState.startTimer = setTimeout(function () {
+          cardState.startTimer = null;
+          fadeCard(cardState);
+          cardState.intervalTimer = setInterval(function () { fadeCard(cardState); }, intervalMs);
+        }, cardState.startDelay);
+      });
+    }
+
+    startCardTimers();
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopCreativeFade(state);
+      else startCardTimers();
+    });
+
+    function fadeCard(cardState) {
+      if (document.hidden || cardState.fading) return;
+      const next = pickNextPhoto(state, pool);
+      if (!next) return;
+      const incoming = cardState.images[1 - cardState.activeIndex];
+      const outgoing = cardState.images[cardState.activeIndex];
+      cardState.fading = true;
+      cardState.pendingSrc = next.src;
+      preloadImage(next.src).then(function () {
+        incoming.src = next.src;
+        incoming.alt = next.alt || next.title || "Creative photograph";
+        incoming.classList.add("is-active");
+        incoming.setAttribute("aria-hidden", "false");
+        outgoing.classList.remove("is-active");
+        outgoing.setAttribute("aria-hidden", "true");
+        cardState.currentSrc = next.src;
+        cardState.pendingSrc = "";
+        cardState.activeIndex = 1 - cardState.activeIndex;
+        setTimeout(function () { cardState.fading = false; }, fadeMs);
+      }).catch(function () {
+        cardState.pendingSrc = "";
+        cardState.fading = false;
+      });
+    }
+  }
+
+  function creativePhotoPool() {
+    const manifestPhotos = window.PA_MANIFEST && Array.isArray(window.PA_MANIFEST.photos)
+      ? window.PA_MANIFEST.photos
+      : [];
+    const fallbackPhotos = Array.isArray(window.PA_PORTFOLIO) ? window.PA_PORTFOLIO : [];
+    const source = manifestPhotos.length ? manifestPhotos : fallbackPhotos;
+    const seen = {};
+    return source.filter(function (photo) {
+      if (!photo || photo.category !== "creative" || !photo.src || seen[photo.src]) return false;
+      seen[photo.src] = true;
+      return true;
+    });
+  }
+
+  function seedUniquePhotos(state, pool) {
+    const used = {};
+    state.forEach(function (cardState, index) {
+      const currentInPool = pool.some(function (photo) { return photo.src === cardState.currentSrc; });
+      const duplicate = Boolean(cardState.currentSrc && used[cardState.currentSrc]);
+      if (currentInPool && cardState.currentSrc && !duplicate) {
+        used[cardState.currentSrc] = true;
+        return;
+      }
+      const replacement = pool.find(function (photo) { return !used[photo.src]; }) || pool[index % pool.length];
+      if (!replacement) return;
+      const active = cardState.images[cardState.activeIndex];
+      active.src = replacement.src;
+      active.alt = replacement.alt || replacement.title || active.alt;
+      cardState.currentSrc = replacement.src;
+      used[replacement.src] = true;
+    });
+  }
+
+  function pickNextPhoto(state, pool) {
+    const used = {};
+    state.forEach(function (item) {
+      if (item.currentSrc) used[item.currentSrc] = true;
+      if (item.pendingSrc) used[item.pendingSrc] = true;
+    });
+    const available = pool.filter(function (photo) { return photo.src && !used[photo.src]; });
+    if (!available.length) return null;
+    return available[Math.floor(Math.random() * available.length)];
+  }
+
+  function preloadImage(src) {
+    return new Promise(function (resolve, reject) {
+      const image = new Image();
+      image.onload = function () { resolve(); };
+      image.onerror = function () { reject(new Error("Could not preload image")); };
+      image.src = src;
+    });
+  }
+
+  function stopCreativeFade(state) {
+    state.forEach(function (cardState) {
+      if (cardState.startTimer) {
+        clearTimeout(cardState.startTimer);
+        cardState.startTimer = null;
+      }
+      if (cardState.intervalTimer) {
+        clearInterval(cardState.intervalTimer);
+        cardState.intervalTimer = null;
+      }
+    });
   }
 })();

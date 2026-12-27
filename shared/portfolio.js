@@ -1,4 +1,4 @@
-import { DEFAULT_MANIFEST } from "./default-manifest.js";
+import { DEFAULT_MANIFEST, DEFAULT_PORTFOLIO_COVER } from "./default-manifest.js";
 import { json } from "./http.js";
 
 const MANIFEST_KEY = "manifest.json";
@@ -12,6 +12,10 @@ const R2_KEY_RE = /^photos\/[a-zA-Z0-9._-]+\.(webp|jpg|jpeg|png|gif)$/i;
 
 export function cloneDefaultManifest() {
   return JSON.parse(JSON.stringify(DEFAULT_MANIFEST));
+}
+
+export function cloneDefaultPortfolioCover() {
+  return JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO_COVER));
 }
 
 export function bucketOrError(env) {
@@ -97,8 +101,27 @@ export function validateManifest(input) {
       version: 1,
       updatedAt: typeof input.updatedAt === "string" ? input.updatedAt : new Date().toISOString(),
       categories: cleanCategories,
+      portfolioCover: normalizePortfolioCover(input.portfolioCover),
       photos: cleanPhotos,
     },
+  };
+}
+
+export function normalizePortfolioCover(input) {
+  const fallback = cloneDefaultPortfolioCover();
+  if (!input || typeof input !== "object") return fallback;
+
+  const src = String(input.src || "").trim();
+  if (!src || (!STATIC_SRC_RE.test(src) && !MEDIA_SRC_RE.test(src))) return fallback;
+
+  const r2Key = input.r2Key ? String(input.r2Key).trim() : "";
+  if (r2Key && !R2_KEY_RE.test(r2Key)) return fallback;
+  if (MEDIA_SRC_RE.test(src) && r2Key !== src.replace("/api/media/", "")) return fallback;
+
+  return {
+    src,
+    alt: clip(input.alt, 240) || fallback.alt,
+    r2Key,
   };
 }
 

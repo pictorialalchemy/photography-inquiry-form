@@ -24,6 +24,19 @@
     });
   }
 
+  const DEFAULT_PORTFOLIO_COVER = {
+    src: "/assets/images/portfolio/portfolio-cover.webp",
+    alt: "Portrait of Alex Martinez outdoors in a burgundy coat among autumn trees",
+  };
+
+  function applyPortfolioCover(manifest) {
+    const img = document.getElementById("portfolioCoverImage");
+    if (!img) return;
+    const cover = manifest && manifest.portfolioCover;
+    img.src = (cover && cover.src) || DEFAULT_PORTFOLIO_COVER.src;
+    img.alt = (cover && cover.alt) || DEFAULT_PORTFOLIO_COVER.alt;
+  }
+
   function updateCards(selector, photos) {
     const cards = document.querySelectorAll(selector);
     cards.forEach(function (card, index) {
@@ -43,6 +56,7 @@
     .then(function (manifest) {
       if (!manifest || !Array.isArray(manifest.photos)) throw new Error("invalid manifest");
       window.PA_MANIFEST = manifest;
+      applyPortfolioCover(manifest);
 
       document.querySelectorAll("[data-hero-slideshow]").forEach(function (gallery) {
         const key = gallery.getAttribute("data-carousel") || "home";
@@ -52,11 +66,12 @@
       const homeWeddings = featuredPhotos(manifest, "weddings");
       const homeCreative = featuredPhotos(manifest, "creative");
       updateCards('.category-card[href="/portfolio?filter=weddings"]', homeWeddings);
-      updateCards('.category-card[href="/portfolio?filter=creative"]', homeCreative.length ? homeCreative : manifest.photos);
+      updateCards('.category-card[href="/portfolio?filter=creative"]:not([data-creative-fade])', homeCreative.length ? homeCreative : manifest.photos);
       const portfolioCard = document.querySelector('.category-card[href="/portfolio"] img');
-      if (portfolioCard && manifest.photos[2]) {
-        portfolioCard.src = manifest.photos[2].src;
-        portfolioCard.alt = manifest.photos[2].alt || manifest.photos[2].title;
+      if (portfolioCard) {
+        const cover = manifest.portfolioCover;
+        portfolioCard.src = (cover && cover.src) || DEFAULT_PORTFOLIO_COVER.src;
+        portfolioCard.alt = (cover && (cover.alt || cover.title)) || DEFAULT_PORTFOLIO_COVER.alt;
       }
 
       return manifest;
