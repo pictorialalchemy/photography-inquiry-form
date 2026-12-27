@@ -65,8 +65,14 @@
 
       const homeWeddings = featuredPhotos(manifest, "weddings");
       const homeCreative = featuredPhotos(manifest, "creative");
-      updateCards('.category-card[href="/portfolio?filter=weddings"]', homeWeddings);
-      updateCards('.category-card[href="/portfolio?filter=creative"]:not([data-creative-fade])', homeCreative.length ? homeCreative : manifest.photos);
+      updateCards(
+        '.category-card[data-category-card="weddings"], .category-card[href="/weddings"], .category-card[href="/portfolio?filter=weddings"]',
+        homeWeddings
+      );
+      updateCards(
+        '.category-card[data-category-card="creative"], .category-card[href="/creative"], .category-card[href="/portfolio?filter=creative"]:not([data-creative-fade])',
+        homeCreative.length ? homeCreative : manifest.photos
+      );
       const portfolioCard = document.querySelector('.category-card[href="/portfolio"] img');
       if (portfolioCard) {
         const cover = manifest.portfolioCover;
