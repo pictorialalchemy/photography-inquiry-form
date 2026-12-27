@@ -5,12 +5,8 @@
 // CORS enabled for all origins (proxied via Cloudflare Worker)
 // ==============================================================
 
-import { handleInquiry, inquiryOptionsResponse } from '../../shared/inquiry.js';
+import { handleApi } from '../../shared/api.js';
 
-export async function onRequestOptions() {
-  return inquiryOptionsResponse();
-}
-
-export async function onRequestPost(context) {
-  return handleInquiry(context.request, context.env, context.waitUntil.bind(context));
+export async function onRequest(context) {
+  return handleApi(context.request, context.env, context);
 }

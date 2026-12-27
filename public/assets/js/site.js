@@ -88,7 +88,14 @@
 
   initLensEffect();
   initInquiryModal();
-  document.querySelectorAll("[data-hero-slideshow]").forEach(setupHeroSlideshow);
+  const startSlideshows = function () {
+    document.querySelectorAll("[data-hero-slideshow]").forEach(setupHeroSlideshow);
+  };
+  if (window.PA_PORTFOLIO_READY && typeof window.PA_PORTFOLIO_READY.then === "function") {
+    window.PA_PORTFOLIO_READY.then(startSlideshows, startSlideshows);
+  } else {
+    startSlideshows();
+  }
 
   function initLensEffect() {
     const container = document.getElementById("lensContainer");

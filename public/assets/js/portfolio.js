@@ -1,13 +1,51 @@
 /* Filterable portfolio gallery + lightbox */
 (function () {
   const grid = document.getElementById("portfolioGrid");
-  const filters = document.querySelectorAll("[data-filter]");
+  const filterBar = document.querySelector(".filters");
   const lightbox = document.getElementById("lightbox");
-  if (!grid || !window.PA_PORTFOLIO) return;
+  if (!grid || !lightbox) return;
 
-  const items = window.PA_PORTFOLIO;
+  let items = Array.isArray(window.PA_PORTFOLIO) ? window.PA_PORTFOLIO.slice() : [];
+  let categories = ["creative", "weddings"];
   let visible = items.slice();
   let current = 0;
+  let activeFilter = "all";
+
+  function labelFor(category) {
+    if (category === "weddings") return "Weddings";
+    if (category === "creative") return "Creative";
+    return category.replace(/-/g, " ").replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+  }
+
+  function renderFilters() {
+    if (!filterBar) return;
+    const requested = new URLSearchParams(window.location.search).get("filter");
+    filterBar.innerHTML = "";
+    ["all"].concat(categories).forEach(function (category) {
+      const btn = document.createElement("button");
+      btn.className = "filter-btn";
+      btn.type = "button";
+      btn.setAttribute("data-filter", category);
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = category === "all" ? "All" : labelFor(category);
+      btn.addEventListener("click", function () {
+        activeFilter = category;
+        syncPressed();
+        render(category);
+      });
+      filterBar.appendChild(btn);
+    });
+    activeFilter = categories.includes(requested) || requested === "all" ? requested : "all";
+    if (!requested) activeFilter = "all";
+    if (requested && requested !== "all" && !categories.includes(requested)) activeFilter = "all";
+    syncPressed();
+  }
+
+  function syncPressed() {
+    filterBar.querySelectorAll("[data-filter]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === activeFilter));
+    });
+  }
 
   function render(category) {
     visible = category === "all"
@@ -27,7 +65,11 @@
       btn.type = "button";
       btn.className = "portfolio-item";
       btn.setAttribute("aria-label", "View " + item.title);
-      btn.innerHTML = '<img src="' + item.src + '" alt="' + item.alt + '" loading="lazy" />';
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = item.alt || item.title || "Photograph";
+      img.loading = "lazy";
+      btn.appendChild(img);
       btn.addEventListener("click", function () { openLightbox(index); });
       grid.appendChild(btn);
     });
@@ -63,15 +105,6 @@
     updateLightbox();
   }
 
-  filters.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      filters.forEach(function (other) {
-        other.setAttribute("aria-pressed", String(other === btn));
-      });
-      render(btn.getAttribute("data-filter"));
-    });
-  });
-
   document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
   document.getElementById("lightboxPrev").addEventListener("click", function () { step(-1); });
   document.getElementById("lightboxNext").addEventListener("click", function () { step(1); });
@@ -86,10 +119,20 @@
     if (e.key === "ArrowRight") step(1);
   });
 
-  const requested = new URLSearchParams(window.location.search).get("filter");
-  const initial = ["weddings", "creative"].includes(requested) ? requested : "all";
-  filters.forEach(function (btn) {
-    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === initial));
-  });
-  render(initial);
+  function boot(manifest) {
+    if (manifest && Array.isArray(manifest.photos) && manifest.photos.length) {
+      items = manifest.photos;
+      categories = Array.isArray(manifest.categories) && manifest.categories.length
+        ? manifest.categories
+        : ["creative", "weddings"];
+    }
+    renderFilters();
+    render(activeFilter);
+  }
+
+  if (window.PA_PORTFOLIO_READY && typeof window.PA_PORTFOLIO_READY.then === "function") {
+    window.PA_PORTFOLIO_READY.then(boot, function () { boot(null); });
+  } else {
+    boot(null);
+  }
 })();
