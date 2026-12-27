@@ -548,7 +548,7 @@ footer {
 }
 
 .cover.cover-photo {
-  min-height: min(78vh, 860px);
+  min-height: min(86vh, 940px);
   overflow: hidden;
   justify-content: flex-end;
 }
@@ -560,7 +560,7 @@ footer {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: 58% 6%;
   z-index: 0;
 }
 
@@ -1375,9 +1375,9 @@ footer {
   .cover-inner-border,
   .contact-page::before { display: none; }
   .cover-content { padding: 60px 6%; }
-  .cover.cover-photo { min-height: 88vh; }
-  .cover-photo-img { object-position: center 16%; }
-  .cover.cover-photo .cover-content { padding: 40px 6% 72px; }
+  .cover.cover-photo { min-height: 92vh; }
+  .cover-photo-img { object-position: 70% 8%; }
+  .cover.cover-photo .cover-content { padding: 40px 6% 96px; }
   .inner-page { padding: 40px 5% 50px; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 32px; }
   .collection-body { flex-direction: column; gap: 16px; }
