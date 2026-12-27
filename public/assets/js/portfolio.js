@@ -87,7 +87,7 @@
   });
 
   const requested = new URLSearchParams(window.location.search).get("filter");
-  const initial = ["weddings", "portraits", "creative"].includes(requested) ? requested : "all";
+  const initial = ["weddings", "creative"].includes(requested) ? requested : "all";
   filters.forEach(function (btn) {
     btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === initial));
   });

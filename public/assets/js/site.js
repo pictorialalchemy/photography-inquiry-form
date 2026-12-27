@@ -75,6 +75,8 @@
     });
   });
 
+  initHeroSlideshows();
+
   const params = new URLSearchParams(window.location.search);
   const preset = params.get("session");
   if (preset) {
@@ -84,5 +86,143 @@
       });
       if (match) select.value = match.value;
     });
+  }
+
+  function initHeroSlideshows() {
+    document.querySelectorAll("[data-hero-slideshow]").forEach(setupHeroSlideshow);
+  }
+
+  function setupHeroSlideshow(hero) {
+    const slides = Array.from(hero.querySelectorAll(".hero-slide"));
+    if (slides.length < 2) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const intervalMs = 5000;
+    let index = Math.max(0, slides.findIndex(function (slide) {
+      return slide.classList.contains("is-active");
+    }));
+    let timer = null;
+    let resumeTimer = null;
+    let paused = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const controls = document.createElement("div");
+    controls.className = "hero-controls";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "hero-arrow hero-prev";
+    prevBtn.setAttribute("aria-label", "Previous photograph");
+    prevBtn.innerHTML = "&#8592;";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "hero-arrow hero-next";
+    nextBtn.setAttribute("aria-label", "Next photograph");
+    nextBtn.innerHTML = "&#8594;";
+
+    const dots = document.createElement("div");
+    dots.className = "hero-dots";
+    dots.setAttribute("role", "tablist");
+    dots.setAttribute("aria-label", "Hero photographs");
+
+    slides.forEach(function (_slide, i) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "hero-dot" + (i === index ? " is-active" : "");
+      dot.setAttribute("aria-label", "Show photograph " + (i + 1));
+      dot.addEventListener("click", function () {
+        goTo(i, true);
+      });
+      dots.appendChild(dot);
+    });
+
+    controls.appendChild(prevBtn);
+    controls.appendChild(dots);
+    controls.appendChild(nextBtn);
+    hero.appendChild(controls);
+
+    function setActive(nextIndex) {
+      slides.forEach(function (slide, i) {
+        const active = i === nextIndex;
+        slide.classList.toggle("is-active", active);
+        slide.classList.toggle("is-leaving", i === index && !active);
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
+      });
+      Array.from(dots.children).forEach(function (dot, i) {
+        dot.classList.toggle("is-active", i === nextIndex);
+        dot.setAttribute("aria-current", i === nextIndex ? "true" : "false");
+      });
+      index = nextIndex;
+    }
+
+    function goTo(nextIndex, userInitiated) {
+      const total = slides.length;
+      const normalized = (nextIndex + total) % total;
+      if (normalized === index) return;
+      setActive(normalized);
+      if (userInitiated) pauseTemporarily();
+    }
+
+    function next(userInitiated) {
+      goTo(index + 1, userInitiated);
+    }
+
+    function prev(userInitiated) {
+      goTo(index - 1, userInitiated);
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startTimer() {
+      if (reduceMotion || paused || document.hidden) return;
+      stopTimer();
+      timer = setInterval(function () { next(false); }, intervalMs);
+    }
+
+    function pauseTemporarily() {
+      paused = true;
+      stopTimer();
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(function () {
+        paused = false;
+        startTimer();
+      }, 8000);
+    }
+
+    prevBtn.addEventListener("click", function () { prev(true); });
+    nextBtn.addEventListener("click", function () { next(true); });
+
+    hero.addEventListener("touchstart", function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+      pauseTemporarily();
+    }, { passive: true });
+
+    hero.addEventListener("touchend", function (e) {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      if (dx < 0) next(true);
+      else prev(true);
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopTimer();
+      else startTimer();
+    });
+
+    slides.forEach(function (slide, i) {
+      slide.setAttribute("aria-hidden", i === index ? "false" : "true");
+    });
+    startTimer();
   }
 })();

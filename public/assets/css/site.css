@@ -221,9 +221,9 @@ textarea {
 .btn-gold:hover { background: var(--gold-2); }
 
 .btn-ghost {
-  background: transparent;
+  background: rgba(20, 17, 14, 0.28);
   color: var(--paper);
-  border-color: rgba(244, 238, 228, 0.45);
+  border-color: rgba(244, 238, 228, 0.7);
 }
 
 .btn-ghost:hover {
@@ -249,38 +249,144 @@ textarea {
 .hero-media {
   position: absolute;
   inset: 0;
+  z-index: 0;
 }
 
-.hero-media img {
+.hero-media img,
+.hero-slide {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 28%;
 }
 
-.hero-wedding .hero-media img {
-  object-position: center 18%;
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.04) translateX(18px);
+  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+  pointer-events: none;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  transform: scale(1) translateX(0);
+  z-index: 1;
+}
+
+.hero-slide.is-leaving {
+  opacity: 0;
+  transform: scale(1.02) translateX(-18px);
+  z-index: 0;
+}
+
+.hero-wedding .hero-media img,
+.hero-wedding .hero-slide {
+  object-position: 62% 22%;
+}
+
+.hero-copy h1,
+.hero-copy .lede,
+.hero-copy .eyebrow,
+.hero-copy .hero-meta {
+  text-shadow: 0 2px 18px rgba(20, 17, 14, 0.72);
+}
+
+.hero-creative .hero-media img,
+.hero-creative .hero-slide {
+  object-position: center 22%;
 }
 
 .hero-media::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 2;
+  pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(20, 17, 14, 0.12) 0%, rgba(20, 17, 14, 0.22) 42%, rgba(20, 17, 14, 0.74) 100%);
+    linear-gradient(180deg, rgba(20, 17, 14, 0.34) 0%, rgba(20, 17, 14, 0.46) 40%, rgba(20, 17, 14, 0.8) 100%);
+}
+
+.hero-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hero-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(244, 238, 228, 0.38);
+  cursor: pointer;
+}
+
+.hero-dot.is-active {
+  background: var(--gold-2);
+  transform: scale(1.15);
+}
+
+.hero-arrow {
+  display: none;
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(244, 238, 228, 0.28);
+  border-radius: 50%;
+  background: rgba(20, 17, 14, 0.28);
+  color: var(--paper);
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.hero-arrow:hover,
+.hero-dot:hover {
+  background: rgba(20, 17, 14, 0.5);
+}
+
+@media (min-width: 761px) {
+  .hero-arrow { display: inline-flex; align-items: center; justify-content: center; }
 }
 
 .hero-copy {
   position: relative;
-  z-index: 1;
-  padding: 72px 0 64px;
+  z-index: 2;
+  padding: 56px 0 96px;
 }
 
-.hero .eyebrow { color: var(--gold-2); }
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -8% -18% 4% -12%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 18% 58%, rgba(20, 17, 14, 0.62) 0%, rgba(20, 17, 14, 0.28) 42%, transparent 72%);
+}
+
+.hero .eyebrow { color: #f0d7a2; }
 
 .hero h1 {
-  font-size: clamp(2.8rem, 8vw, 6.2rem);
-  max-width: 12ch;
+  font-size: clamp(2.4rem, 6.2vw, 4.8rem);
+  max-width: 16ch;
   margin: 14px 0 18px;
 }
 
@@ -290,7 +396,7 @@ textarea {
 }
 
 .hero .lede {
-  color: #efe6d8;
+  color: #f7f1e8;
   margin-bottom: 28px;
 }
 
@@ -909,7 +1015,8 @@ textarea:focus {
   }
 
   .hero { min-height: 78svh; }
-  .hero-copy { padding: 48px 0 40px; }
+  .hero-copy { padding: 48px 0 72px; }
+  .hero-controls { bottom: 12px; }
   .section { padding: 64px 0; }
   .form-card { padding: 22px; }
   .portfolio-grid { grid-template-columns: 1fr; }

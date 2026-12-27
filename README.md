@@ -22,20 +22,20 @@ Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. Th
 
 Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed.
 
-## Homepage hero image
+## Homepage hero images
 
-The homepage hero currently uses `/assets/images/home-hero/hero-11.jpg` because every clean, text-free photograph in `public/assets/` is a wedding image. When a non-wedding creative hero photograph is available:
+The homepage hero rotates through Alex's curated WebP photographs, starting with `creative24.webp`. To change the slides, edit the `.hero-slide` images in `public/index.html`. If the first homepage photograph changes, also update `og:image`, `twitter:image`, and JSON-LD `image` in that file.
 
-1. Save it as `/public/assets/images/home-hero/hero-creative.jpg` (or another clean filename).
-2. In `public/index.html`, replace `/assets/images/home-hero/hero-11.jpg` in the hero `<img>`, `og:image`, `twitter:image`, and JSON-LD `image` fields.
+Wedding and Creative page heroes work the same way in `public/weddings/index.html` and `public/creative/index.html`.
 
 Do not use preview banners or collages with overlaid words.
 
 ## Adding portfolio photos
 
-1. Place the image under `public/assets/images/`.
-2. Add an entry to `public/assets/js/portfolio-data.js` with `src`, `alt`, `category` (`weddings`, `portraits`, or `creative`), and `title`.
-3. Use clean photographs only. Do not add preview banners or collages with overlaid words.
+1. Place Creative files in `public/assets/images/portfolio/creative/` and Wedding files in `public/assets/images/portfolio/wedding/`. Keep the original filenames when possible so they stay easy to recognize.
+2. Add or remove an entry in `public/assets/js/portfolio-data.js` with `src`, `alt`, `category` (`creative` or `weddings`), and `title`.
+3. To add a new category, add a matching filter button in `public/portfolio/index.html` and use that category value on the new photo objects.
+4. Use clean photographs only. Do not add preview banners or collages with overlaid words.
 
 ## Local preview
 
