@@ -353,6 +353,17 @@ nav,
 
 .category-card:hover img { transform: scale(1.06); }
 
+.category-card[data-creative-fade] img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease-in-out, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.category-card[data-creative-fade] img.is-active {
+  opacity: 1;
+}
+
 .category-card::after {
   content: "";
   position: absolute;

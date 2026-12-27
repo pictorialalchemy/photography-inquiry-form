@@ -145,14 +145,17 @@
     <section class="category-showcase">
       <p class="category-label">Portraits, concepts, and live moments</p>
       <div class="category-grid">
-        <a class="category-card" href="/portfolio?filter=creative">
-          <img src="/assets/images/portfolio/creative/creative24.webp" alt="Woman with blonde hair seated before a neon guitar sign in a dim studio" loading="lazy" />
+        <a class="category-card" href="/portfolio?filter=creative" data-creative-fade>
+          <img class="category-card-img is-active" src="/assets/images/portfolio/creative/creative24.webp" alt="Woman with blonde hair seated before a neon guitar sign in a dim studio" />
+          <img class="category-card-img" alt="" aria-hidden="true" />
         </a>
-        <a class="category-card" href="/portfolio?filter=creative">
-          <img src="/assets/images/portfolio/creative/creative22.webp" alt="Ballet dancer in a white tutu posing in a sunlit studio" loading="lazy" />
+        <a class="category-card" href="/portfolio?filter=creative" data-creative-fade>
+          <img class="category-card-img is-active" src="/assets/images/portfolio/creative/creative22.webp" alt="Ballet dancer in a white tutu posing in a sunlit studio" />
+          <img class="category-card-img" alt="" aria-hidden="true" />
         </a>
-        <a class="category-card" href="/portfolio?filter=creative">
-          <img src="/assets/images/portfolio/creative/creative4.webp" alt="Woman in a white dress seated on a wooden stool among desert dunes" loading="lazy" />
+        <a class="category-card" href="/portfolio?filter=creative" data-creative-fade>
+          <img class="category-card-img is-active" src="/assets/images/portfolio/creative/creative4.webp" alt="Woman in a white dress seated on a wooden stool among desert dunes" />
+          <img class="category-card-img" alt="" aria-hidden="true" />
         </a>
       </div>
       <p style="margin-top:28px;"><a class="outline-link" href="/portfolio?filter=creative">Open the Creative portfolio</a></p>
@@ -217,6 +220,7 @@
     </div>
   </div>
 
+  <script src="/assets/js/portfolio-data.js"></script>
   <script src="/assets/js/hydrate.js"></script>
   <script src="/assets/js/site.js"></script>
 </body>
