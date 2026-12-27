@@ -26,7 +26,7 @@
 
   const DEFAULT_PORTFOLIO_COVER = {
     src: "/assets/images/portfolio/portfolio-cover.webp",
-    alt: "Portrait of a man in a burgundy coat outdoors",
+    alt: "Portrait of Alex Martinez outdoors in a burgundy coat among autumn trees",
   };
 
   function applyPortfolioCover(manifest) {
@@ -68,9 +68,10 @@
       updateCards('.category-card[href="/portfolio?filter=weddings"]', homeWeddings);
       updateCards('.category-card[href="/portfolio?filter=creative"]', homeCreative.length ? homeCreative : manifest.photos);
       const portfolioCard = document.querySelector('.category-card[href="/portfolio"] img');
-      if (portfolioCard && manifest.photos[2]) {
-        portfolioCard.src = manifest.photos[2].src;
-        portfolioCard.alt = manifest.photos[2].alt || manifest.photos[2].title;
+      if (portfolioCard) {
+        const cover = manifest.portfolioCover;
+        portfolioCard.src = (cover && cover.src) || DEFAULT_PORTFOLIO_COVER.src;
+        portfolioCard.alt = (cover && (cover.alt || cover.title)) || DEFAULT_PORTFOLIO_COVER.alt;
       }
 
       return manifest;

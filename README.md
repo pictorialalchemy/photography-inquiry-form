@@ -30,7 +30,7 @@ The site keeps the original pictorialalchemy.com dark theme, typography, spacing
 
 The live site reads `GET /api/portfolio`. That endpoint returns `manifest.json` from the `MEDIA_BUCKET` R2 bucket. If the manifest does not exist yet, the API returns the built-in 46-photo seed.
 
-Homepage, Wedding, and Creative carousels use photographs marked for those carousels. `/portfolio` uses the full ordered list and category filters. The framed banner at the top of `/portfolio` reads `manifest.portfolioCover`, and falls back to `/assets/images/portfolio/portfolio-cover.webp` when an older manifest does not include a cover yet.
+Homepage, Wedding, and Creative carousels use photographs marked for those carousels. `/portfolio` uses the full ordered list and category filters. The framed banner at the top of `/portfolio` and the homepage Portfolio category card read `manifest.portfolioCover`, and fall back to `/assets/images/portfolio/portfolio-cover.webp` when an older manifest does not include a cover yet.
 
 If `/api/portfolio` is unavailable, the pages keep their static photographs and `public/assets/js/portfolio-data.js`.
 
