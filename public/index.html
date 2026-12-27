@@ -2,347 +2,241 @@
 <html lang="en">
 <head>
   <!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1679542573917963');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1679542573917963&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1679542573917963');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1679542573917963&ev=PageView&noscript=1"
+  alt="" /></noscript>
+  <!-- End Meta Pixel Code -->
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Session Inquiry | Pictorial Alchemy</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Georgia', serif;
-      background-color: #f9f6f1;
-      background-attachment: fixed;
-      color: #2c2c2c;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 40px 20px 60px;
-    }
-    body::before {
-      content: '';
-      position: fixed;
-      top: -60px; left: -60px;
-      width: 520px; height: 420px;
-      background: radial-gradient(ellipse at 20% 20%, rgba(255,255,200,0.82) 0%, rgba(255,240,180,0.55) 30%, rgba(255,230,150,0.25) 55%, transparent 75%);
-      pointer-events: none;
-      z-index: 0;
-      border-radius: 50%;
-      filter: blur(22px);
-    }
-    .card {
-      position: relative; z-index: 1;
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 4px 30px rgba(0,0,0,0.08);
-      padding: 48px 44px;
-      max-width: 580px; width: 100%;
-    }
-    .brand { text-align: center; margin-bottom: 32px; }
-    .brand h1 { font-size: 1.8rem; font-weight: normal; letter-spacing: 0.02em; color: #1a1a1a; }
-    .brand p { margin-top: 6px; font-size: 0.9rem; color: #7a7a7a; font-style: italic; }
-    .form-group { margin-bottom: 22px; }
-    label {
-      display: block;
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #555;
-      margin-bottom: 8px;
-      font-family: 'Georgia', serif;
-    }
-    label .req { color: #b0806a; }
-    input, select, textarea {
-      width: 100%; padding: 12px 14px;
-      border: 1px solid #ddd; border-radius: 6px;
-      font-size: 0.95rem; font-family: 'Georgia', serif;
-      color: #2c2c2c; background: #fafafa;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      appearance: none; -webkit-appearance: none;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none; border-color: #b0806a;
-      box-shadow: 0 0 0 3px rgba(176,128,106,0.12); background: #fff;
-    }
-    .select-wrap { position: relative; }
-    .select-wrap::after {
-      content: '▾'; position: absolute;
-      right: 14px; top: 50%; transform: translateY(-50%);
-      pointer-events: none; color: #888; font-size: 1rem;
-    }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    textarea { resize: vertical; min-height: 110px; }
-    .btn {
-      width: 100%; padding: 15px;
-      background: #2c2c2c; color: #fff;
-      border: none; border-radius: 6px;
-      font-size: 0.8rem; letter-spacing: 0.14em;
-      text-transform: uppercase; font-family: 'Georgia', serif;
-      cursor: pointer; margin-top: 8px;
-      transition: background 0.2s, transform 0.1s;
-    }
-    .btn:hover { background: #444; }
-    .btn:active { transform: scale(0.99); }
-    .btn:disabled { background: #aaa; cursor: not-allowed; }
-    .msg {
-      display: none; border-radius: 6px;
-      padding: 14px 16px; margin-top: 16px;
-      font-size: 0.9rem; line-height: 1.5; text-align: center;
-    }
-    .msg.success { background: #f0faf4; border: 1px solid #7dba9a; color: #2d6b47; }
-    .msg.error { background: #fff5f5; border: 1px solid #e0a0a0; color: #8b2c2c; }
-    footer {
-      margin-top: 48px; font-size: 0.75rem;
-      color: #aaa; text-align: center;
-      letter-spacing: 0.06em; position: relative; z-index: 1;
-    }
-    @media (max-width: 520px) {
-      .card { padding: 32px 22px; }
-      .row { grid-template-columns: 1fr; }
-      .brand h1 { font-size: 1.5rem; }
-    }
-
-    /* Carousel */
-    .carousel-section {
-      position: relative; z-index: 1;
-      width: 100%; max-width: 860px; margin-top: 56px;
-    }
-    .carousel-label {
-      text-align: center; font-size: 0.72rem;
-      letter-spacing: 0.18em; text-transform: uppercase;
-      color: #b0806a; margin-bottom: 18px;
-    }
-    .carousel-track-wrap {
-      position: relative; overflow: hidden;
-      border-radius: 10px;
-      box-shadow: 0 6px 36px rgba(0,0,0,0.13);
-      background: #1a1a1a;
-    }
-    .carousel-track {
-      display: flex;
-      transition: transform 0.7s cubic-bezier(0.77,0,0.18,1);
-      will-change: transform;
-    }
-    .carousel-track img {
-      min-width: 100%; width: 100%;
-      height: 520px; object-fit: cover;
-      object-position: center; display: block; user-select: none;
-    }
-    .carousel-btn {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      background: rgba(255,255,255,0.15); border: none;
-      color: #fff; font-size: 1.4rem;
-      width: 44px; height: 44px; border-radius: 50%;
-      cursor: pointer; display: flex;
-      align-items: center; justify-content: center;
-      transition: background 0.2s; z-index: 2;
-      backdrop-filter: blur(4px);
-    }
-    .carousel-btn:hover { background: rgba(255,255,255,0.32); }
-    .carousel-btn.prev { left: 14px; }
-    .carousel-btn.next { right: 14px; }
-    .carousel-dots {
-      display: flex; justify-content: center;
-      gap: 8px; margin-top: 14px;
-    }
-    .carousel-dots span {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #ccc; display: inline-block;
-      cursor: pointer; transition: background 0.3s, transform 0.3s;
-    }
-    .carousel-dots span.active { background: #b0806a; transform: scale(1.3); }
-    @media (max-width: 600px) {
-      .carousel-track img { height: 260px; }
-      .carousel-btn { width: 36px; height: 36px; font-size: 1rem; }
-    }
-  </style>
+  <title>McAllen Photographer, Video &amp; Creative Work | Pictorial Alchemy</title>
+  <meta name="description" content="Pictorial Alchemy is a McAllen, Texas photography and video studio serving the Rio Grande Valley and South Texas. Weddings, portraits, creative sessions, and commercial visuals by Alex Martinez." />
+  <link rel="canonical" href="https://pictorialalchemy.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pictorial Alchemy" />
+  <meta property="og:title" content="McAllen Photographer, Video &amp; Creative Work | Pictorial Alchemy" />
+  <meta property="og:description" content="Photography, video, and creative projects in McAllen, the Rio Grande Valley, and South Texas." />
+  <meta property="og:image" content="https://pictorialalchemy.com/assets/images/portfolio/creative/creative24.webp" />
+  <meta property="og:url" content="https://pictorialalchemy.com/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="McAllen Photographer, Video &amp; Creative Work | Pictorial Alchemy" />
+  <meta name="twitter:description" content="Photography, video, and creative projects in McAllen, the Rio Grande Valley, and South Texas." />
+  <meta name="twitter:image" content="https://pictorialalchemy.com/assets/images/portfolio/creative/creative24.webp" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Pictorial Alchemy",
+    "image": "https://pictorialalchemy.com/assets/images/portfolio/creative/creative24.webp",
+    "url": "https://pictorialalchemy.com/",
+    "telephone": "+19565346057",
+    "founder": "Alex Martinez",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "McAllen",
+      "addressRegion": "TX",
+      "addressCountry": "US"
+    },
+    "areaServed": ["McAllen", "Rio Grande Valley", "South Texas"],
+    "sameAs": [
+      "https://www.instagram.com/pictorial.alchemist",
+      "https://www.tiktok.com/@pictorialalchemist",
+      "https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/"
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="card">
-    <div class="brand">
-      <h1>Pictorial Alchemy</h1>
-      <p>Session Inquiry — Let's create something beautiful together.</p>
-    </div>
-
-    <form id="inquiryForm" autocomplete="off">
-
-      <div class="form-group">
-        <label for="session">Session Category <span class="req">*</span></label>
-        <div class="select-wrap">
-          <select id="session" name="session" required>
-            <option value="" disabled selected>Select a session type...</option>
-            <option value="Portraits">Portraits</option>
-            <option value="Couples">Couples</option>
-            <option value="Engagement">Engagement</option>
-            <option value="Wedding">Wedding</option>
-            <option value="Maternity">Maternity</option>
-            <option value="Newborn">Newborn</option>
-            <option value="Family">Family</option>
-            <option value="Children / Milestone">Children / Milestone</option>
-            <option value="Quinceanera">Quinceñera</option>
-            <option value="Senior / Graduation">Senior / Graduation</option>
-            <option value="Headshots / Brand">Headshots / Brand</option>
-            <option value="Boudoir">Boudoir</option>
-            <option value="Other">Other / Not Listed</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="desired_date">Desired Session Date <span class="req">*</span></label>
-        <input type="date" id="desired_date" name="desired_date" required />
-      </div>
-
-      <div class="row">
-        <div class="form-group">
-          <label for="name">Full Name <span class="req">*</span></label>
-          <input type="text" id="name" name="name" placeholder="Your full name" required />
-        </div>
-        <div class="form-group">
-          <label for="phone">Phone Number <span class="req">*</span></label>
-          <input type="tel" id="phone" name="phone" placeholder="(956) 000-0000" required />
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="email">Email Address <span class="req">*</span></label>
-        <input type="email" id="email" name="email" placeholder="you@email.com" required />
-      </div>
-
-      <div class="form-group">
-        <label for="message">Tell Me About Your Vision</label>
-        <textarea id="message" name="message" placeholder="Share any details about your vision, location ideas, special requests..."></textarea>
-      </div>
-
-      <button type="submit" class="btn" id="submitBtn">Send My Inquiry</button>
-
-      <div class="msg success" id="successMsg">Thank you! Your inquiry has been received. I'll be in touch within 48 hours.</div>
-      <div class="msg error" id="errorMsg">Something went wrong. Please try again or email me directly.</div>
-
-    </form>
+  <div class="lens-container" id="lensContainer">
+    <div class="lens-orb" id="lensOrb"></div>
+    <div class="lens-flare" id="lensFlare" style="--flare-angle: 32deg;"></div>
+    <div class="lens-flare" id="lensFlare2" style="--flare-angle: 125deg; opacity: 0.5;"></div>
+    <div class="lens-flare-h" id="lensFlareH"></div>
+    <div class="lens-spec lens-spec-1" id="lensSpec1"></div>
+    <div class="lens-spec lens-spec-2" id="lensSpec2"></div>
+    <div class="lens-spec lens-spec-3" id="lensSpec3"></div>
+    <div class="lens-ring" id="lensRing1" style="width:60px;height:60px;"></div>
+    <div class="lens-ring" id="lensRing2" style="width:120px;height:120px;"></div>
+    <div class="lens-chroma" id="lensChroma1" style="background:rgba(255,80,80,0.3);"></div>
+    <div class="lens-chroma" id="lensChroma2" style="background:rgba(80,180,255,0.3);"></div>
   </div>
 
-  <!-- Carousel -->
-  <section class="carousel-section">
-    <div class="carousel-label">A glimpse of the work</div>
-    <div class="carousel-track-wrap">
-      <div class="carousel-track" id="carouselTrack">
-        <img src="assets/images/home-hero/hero-01.jpg" alt="Portfolio 1" loading="lazy" />
-        <img src="assets/images/home-hero/hero-02.jpg" alt="Portfolio 2" loading="lazy" />
-        <img src="assets/images/home-hero/hero-03.jpg" alt="Portfolio 3" loading="lazy" />
-        <img src="assets/images/home-hero/hero-04.jpg" alt="Portfolio 4" loading="lazy" />
-        <img src="assets/images/home-hero/hero-05.jpg" alt="Portfolio 5" loading="lazy" />
-        <img src="assets/images/home-hero/hero-06.jpg" alt="Portfolio 6" loading="lazy" />
-        <img src="assets/images/home-hero/hero-07.jpg" alt="Portfolio 7" loading="lazy" />
-        <img src="assets/images/home-hero/hero-08.jpg" alt="Portfolio 8" loading="lazy" />
-        <img src="assets/images/home-hero/hero-09.jpg" alt="Portfolio 9" loading="lazy" />
-        <img src="assets/images/home-hero/hero-10.jpg" alt="Portfolio 10" loading="lazy" />
-        <img src="assets/images/home-hero/hero-11.jpg" alt="Portfolio 11" loading="lazy" />
+  <nav class="site-nav-bar">
+    <a href="/" class="nav-brand">Pictorial Alchemy</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu"><span></span></button>
+    <ul class="nav-links" id="siteNav">
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="/weddings">Wedding</a></li>
+      <li><a href="/creative">Creative</a></li>
+      <li><a href="/portfolio">Portfolio</a></li>
+      <li><a href="/inquire">Inquire</a></li>
+      <li><a href="/inquire#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-label">South Texas and Beyond</div>
+      <h1 class="hero-title">Photography <em>and</em> Video<br />for Real Moments</h1>
+      <p class="hero-sub">Photography, video, and creative visuals for moments that deserve to be preserved exactly as they felt.</p>
+      <div class="hero-tag">Weddings · Portraits · Creative Work</div>
+    </section>
+
+    <section class="portals">
+      <a class="portal-card" href="/weddings">
+        <div class="portal-card-copy">
+          <div class="portal-label">Wedding Stories</div>
+          <div class="portal-title">Wedding Photography and Video</div>
+          <p class="portal-text">Cinematic storytelling for your wedding day from quiet getting ready moments to the last song on the floor.</p>
+          <span class="portal-link">View wedding collections</span>
+        </div>
+      </a>
+      <a class="portal-card" href="/creative">
+        <div class="portal-card-copy">
+          <div class="portal-label">Portraits and Creative</div>
+          <div class="portal-title">Portraits and Creative Sessions</div>
+          <p class="portal-text">Portraits, events, and creative work built around your energy and vision.</p>
+          <span class="portal-link">See portraits and creative work</span>
+        </div>
+      </a>
+    </section>
+
+    <section class="gallery" data-hero-slideshow data-carousel="home" aria-roledescription="carousel" aria-label="Featured photographs">
+      <div class="gallery-label">A Glimpse of the Work</div>
+      <div class="carousel-track-wrap hero-media">
+        <img class="hero-slide is-active" src="/assets/images/portfolio/creative/creative24.webp" alt="Woman with blonde hair seated before a neon guitar sign in a dim studio" />
+        <img class="hero-slide" src="/assets/images/portfolio/creative/creative22.webp" alt="Ballet dancer in a white tutu posing in a sunlit studio" />
+        <img class="hero-slide" src="/assets/images/portfolio/creative/creative18.webp" alt="Woman in a blue dress standing in a sunlit brick hall with arched windows" />
+        <img class="hero-slide" src="/assets/images/portfolio/creative/creative4.webp" alt="Woman in a white dress seated on a wooden stool among desert dunes" />
+        <img class="hero-slide" src="/assets/images/portfolio/creative/creative3.webp" alt="Band performing on a concert stage in front of a crowd" />
+        <img class="hero-slide" src="/assets/images/portfolio/wedding/wedding15.webp" alt="Bride and groom holding hands beneath a floral ceremony arch" />
+        <img class="hero-slide" src="/assets/images/portfolio/wedding/wedding11.webp" alt="Bride holding a white rose bouquet with her wedding ring visible" />
+        <img class="hero-slide" src="/assets/images/portfolio/wedding/wedding10.webp" alt="Bride and groom standing together in a courtyard with white arches" />
+        <img class="hero-slide" src="/assets/images/portfolio/wedding/wedding5.webp" alt="Black and white photograph of a bride and an older gentleman seated at a reception table" />
+        <button class="carousel-btn prev hero-prev" type="button" aria-label="Previous photograph">&#8592;</button>
+        <button class="carousel-btn next hero-next" type="button" aria-label="Next photograph">&#8594;</button>
       </div>
-      <button class="carousel-btn prev" id="prevBtn" aria-label="Previous">&#8592;</button>
-      <button class="carousel-btn next" id="nextBtn" aria-label="Next">&#8594;</button>
+      <div class="carousel-dots hero-dots" aria-label="Hero photographs"></div>
+    </section>
+
+    <section class="category-showcase">
+      <p class="category-label">Explore by Moment</p>
+      <div class="category-grid">
+        <a class="category-card" href="/portfolio?filter=weddings">
+          <img src="/assets/images/portfolio/wedding/wedding11.webp" alt="Bride holding a white rose bouquet with her wedding ring visible" loading="lazy" />
+          <span>Weddings</span>
+        </a>
+        <a class="category-card" href="/portfolio?filter=creative">
+          <img src="/assets/images/portfolio/creative/creative22.webp" alt="Ballet dancer in a white tutu posing in a sunlit studio" loading="lazy" />
+          <span>Creative</span>
+        </a>
+        <a class="category-card" href="/portfolio">
+          <img src="/assets/images/portfolio/creative/creative18.webp" alt="Woman in a blue dress standing in a sunlit brick hall" loading="lazy" />
+          <span>Portfolio</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+      <div class="contact-row">
+        <div class="contact-label">Location</div>
+        <div class="contact-value">McAllen / Rio Grande Valley · South Texas and Beyond</div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-label">Phone</div>
+        <div class="contact-value"><a href="tel:+19565346057">(956) 534-6057</a></div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-label">Instagram</div>
+        <div class="contact-value"><a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">@pictorial.alchemist</a></div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-label">TikTok</div>
+        <div class="contact-value"><a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">@pictorialalchemist</a></div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-label">Facebook</div>
+        <div class="contact-value"><a href="https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/" target="_blank" rel="noopener">Pictorial Alchemy</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-copy">Pictorial Alchemy · South Texas and Beyond</div>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/weddings">Wedding</a>
+      <a href="/creative">Creative</a>
+      <a href="/portfolio">Portfolio</a>
+      <a href="/inquire">Inquire</a>
+      <a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/" target="_blank" rel="noopener">Facebook</a>
     </div>
-    <div class="carousel-dots" id="carouselDots"></div>
-  </section>
+  </footer>
 
-  <footer>© 2026 Pictorial Alchemy — All rights reserved.</footer>
+  <div class="inquiry-fab">
+    <button class="inquiry-fab-btn" id="inquiryFabBtn" type="button">Send an inquiry</button>
+  </div>
 
-  <script>
-    // Phone formatter
-    const phoneInput = document.getElementById('phone');
-    phoneInput.addEventListener('input', function () {
-      let val = this.value.replace(/\D/g, '').substring(0, 10);
-      if (val.length >= 6) {
-        val = '(' + val.substring(0,3) + ') ' + val.substring(3,6) + '-' + val.substring(6);
-      } else if (val.length >= 3) {
-        val = '(' + val.substring(0,3) + ') ' + val.substring(3);
-      }
-      this.value = val;
-    });
+  <div class="inquiry-modal" id="inquiryModal">
+    <div class="inquiry-modal-inner">
+      <button class="inquiry-modal-close" id="inquiryCloseBtn" type="button" aria-label="Close">&times;</button>
+      <h3>Inquiry</h3>
+      <div class="modal-sub">Tell me a little about your project.</div>
+      <form id="inquiryForm" data-inquiry-form>
+        <label for="session">Session Category <span class="req">*</span></label>
+        <select name="session" id="session" required>
+          <option value="" disabled selected>Select a session type...</option>
+          <option value="Wedding">Wedding</option>
+          <option value="Engagement">Engagement</option>
+          <option value="Elopement">Elopement</option>
+          <option value="Portrait">Portrait</option>
+          <option value="Headshots">Headshots</option>
+          <option value="Private Party">Private Party</option>
+          <option value="Special Event">Special Event</option>
+          <option value="Other">Other</option>
+        </select>
+        <label for="desireddate">Desired Date <span class="req">*</span></label>
+        <input type="date" id="desireddate" name="desireddate" required />
+        <label for="name">Full Name <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="Your full name" required />
+        <div class="modal-row">
+          <div>
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="(956) 000-0000" required />
+          </div>
+          <div>
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="you@email.com" required />
+          </div>
+        </div>
+        <label for="message">Tell Me About Your Vision</label>
+        <textarea id="message" name="message" placeholder="Share your date, location, and anything else you'd like me to know..."></textarea>
+        <button type="submit" class="modal-submit">Send my inquiry</button>
+        <div class="modal-msg success">Thank you! Your inquiry was received. I'll be in touch within 48 hours.</div>
+        <div class="modal-msg error">Something went wrong. Please try again or reach out directly.</div>
+      </form>
+    </div>
+  </div>
 
-    // Form submission
-    document.getElementById('inquiryForm').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      const btn = document.getElementById('submitBtn');
-      const successMsg = document.getElementById('successMsg');
-      const errorMsg = document.getElementById('errorMsg');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      successMsg.style.display = 'none';
-      errorMsg.style.display = 'none';
-      const formData = new FormData(this);
-      try {
-        const res = await fetch('/api/submit', { method: 'POST', body: formData });
-        if (res.ok) {
-          successMsg.style.display = 'block';
-          this.reset();
-        } else {
-          const data = await res.json();
-          errorMsg.textContent = data.error || 'Something went wrong.';
-          errorMsg.style.display = 'block';
-        }
-      } catch (err) {
-        errorMsg.style.display = 'block';
-      }
-      btn.disabled = false;
-      btn.textContent = 'Send My Inquiry';
-    });
-
-    // Carousel
-    (function () {
-      const track = document.getElementById('carouselTrack');
-      const dotsWrap = document.getElementById('carouselDots');
-      const imgs = track.querySelectorAll('img');
-      const total = imgs.length;
-      let current = 0;
-      let autoTimer;
-      const dots = [];
-
-      imgs.forEach(function (_, i) {
-        const d = document.createElement('span');
-        if (i === 0) d.classList.add('active');
-        d.addEventListener('click', function () { goTo(i); resetTimer(); });
-        dotsWrap.appendChild(d);
-        dots.push(d);
-      });
-
-      function goTo(n) {
-        current = (n + total) % total;
-        track.style.transform = 'translateX(-' + (current * 100) + '%)';
-        dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
-      }
-
-      function next() { goTo(current + 1); }
-      function prev() { goTo(current - 1); }
-
-      function resetTimer() {
-        clearInterval(autoTimer);
-        autoTimer = setInterval(next, 5000);
-      }
-
-      document.getElementById('nextBtn').addEventListener('click', function () { next(); resetTimer(); });
-      document.getElementById('prevBtn').addEventListener('click', function () { prev(); resetTimer(); });
-
-      autoTimer = setInterval(next, 5000);
-    })();
-  </script>
-
+  <script src="/assets/js/hydrate.js"></script>
+  <script src="/assets/js/site.js"></script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+/* Hydrate carousels and category cards from GET /api/portfolio.
+   Static HTML remains the fallback if the API is unavailable. */
+(function () {
+  function featuredPhotos(manifest, key) {
+    return (manifest.photos || []).filter(function (photo) {
+      return photo.featured && photo.featured[key];
+    });
+  }
+
+  function replaceSlides(gallery, photos) {
+    const wrap = gallery.querySelector(".hero-media") || gallery;
+    if (!wrap || !photos.length) return;
+    wrap.querySelectorAll(".hero-slide").forEach(function (slide) {
+      slide.remove();
+    });
+    const firstControl = wrap.querySelector(".carousel-btn, .hero-arrow, .hero-prev");
+    photos.forEach(function (photo, index) {
+      const img = document.createElement("img");
+      img.className = "hero-slide" + (index === 0 ? " is-active" : "");
+      img.src = photo.src;
+      img.alt = photo.alt || photo.title || "Photograph";
+      if (firstControl) wrap.insertBefore(img, firstControl);
+      else wrap.appendChild(img);
+    });
+  }
+
+  function updateCards(selector, photos) {
+    const cards = document.querySelectorAll(selector);
+    cards.forEach(function (card, index) {
+      const photo = photos[index];
+      const img = card.querySelector("img");
+      if (!photo || !img) return;
+      img.src = photo.src;
+      img.alt = photo.alt || photo.title || img.alt;
+    });
+  }
+
+  window.PA_PORTFOLIO_READY = fetch("/api/portfolio", { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("portfolio unavailable");
+      return res.json();
+    })
+    .then(function (manifest) {
+      if (!manifest || !Array.isArray(manifest.photos)) throw new Error("invalid manifest");
+      window.PA_MANIFEST = manifest;
+
+      document.querySelectorAll("[data-hero-slideshow]").forEach(function (gallery) {
+        const key = gallery.getAttribute("data-carousel") || "home";
+        replaceSlides(gallery, featuredPhotos(manifest, key));
+      });
+
+      const homeWeddings = featuredPhotos(manifest, "weddings");
+      const homeCreative = featuredPhotos(manifest, "creative");
+      updateCards('.category-card[href="/portfolio?filter=weddings"]', homeWeddings);
+      updateCards('.category-card[href="/portfolio?filter=creative"]', homeCreative.length ? homeCreative : manifest.photos);
+      const portfolioCard = document.querySelector('.category-card[href="/portfolio"] img');
+      if (portfolioCard && manifest.photos[2]) {
+        portfolioCard.src = manifest.photos[2].src;
+        portfolioCard.alt = manifest.photos[2].alt || manifest.photos[2].title;
+      }
+
+      return manifest;
+    })
+    .catch(function () {
+      return null;
+    });
+})();
