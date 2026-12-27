@@ -35,9 +35,6 @@
   <meta name="twitter:title" content="Portfolio | Wedding, Portrait &amp; Creative Photography in McAllen, TX" />
   <meta name="twitter:description" content="A native gallery of Pictorial Alchemy weddings, portraits, and creative sessions across South Texas." />
   <meta name="twitter:image" content="https://pictorialalchemy.com/assets/images/portfolio/creative/creative24.webp" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/site.css" />
   <script type="application/ld+json">
   {
@@ -57,7 +54,8 @@
     "areaServed": ["McAllen", "Rio Grande Valley", "South Texas"],
     "sameAs": [
       "https://www.instagram.com/pictorial.alchemist",
-      "https://www.tiktok.com/@pictorialalchemist"
+      "https://www.tiktok.com/@pictorialalchemist",
+      "https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/"
     ]
   }
   </script>
@@ -65,42 +63,48 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="/">Pictorial Alchemy</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
-        <span></span>
-      </button>
-      <nav class="site-nav" id="siteNav" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/weddings">Wedding</a>
-        <a href="/creative">Creative</a>
-        <a href="/portfolio" aria-current="page">Portfolio</a>
-        <a href="/inquire">Inquire</a>
-        <a href="/inquire#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
+  <div class="lens-container" id="lensContainer">
+    <div class="lens-orb" id="lensOrb"></div>
+    <div class="lens-flare" id="lensFlare" style="--flare-angle: 32deg;"></div>
+    <div class="lens-flare" id="lensFlare2" style="--flare-angle: 125deg; opacity: 0.5;"></div>
+    <div class="lens-flare-h" id="lensFlareH"></div>
+    <div class="lens-spec lens-spec-1" id="lensSpec1"></div>
+    <div class="lens-spec lens-spec-2" id="lensSpec2"></div>
+    <div class="lens-spec lens-spec-3" id="lensSpec3"></div>
+    <div class="lens-ring" id="lensRing1" style="width:60px;height:60px;"></div>
+    <div class="lens-ring" id="lensRing2" style="width:120px;height:120px;"></div>
+    <div class="lens-chroma" id="lensChroma1" style="background:rgba(255,80,80,0.3);"></div>
+    <div class="lens-chroma" id="lensChroma2" style="background:rgba(80,180,255,0.3);"></div>
+  </div>
+
+  <nav class="site-nav-bar">
+    <a href="/" class="nav-brand">Pictorial Alchemy</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu"><span></span></button>
+    <ul class="nav-links" id="siteNav">
+      <li><a href="/">Home</a></li>
+      <li><a href="/weddings">Wedding</a></li>
+      <li><a href="/creative">Creative</a></li>
+      <li><a href="/portfolio" aria-current="page">Portfolio</a></li>
+      <li><a href="/inquire">Inquire</a></li>
+      <li><a href="/inquire#contact">Contact</a></li>
+    </ul>
+  </nav>
 
   <main id="main">
-    <section class="page-hero">
-      <div class="wrap">
-        <p class="eyebrow">McAllen · Rio Grande Valley · South Texas</p>
-        <h1 class="display">Portfolio</h1>
-        <p class="lede">Creative sessions and wedding stories photographed with a warm, cinematic eye. Filter by category, then open any image fullscreen.</p>
-      </div>
+    <section class="hero">
+      <div class="hero-label">McAllen · Rio Grande Valley · South Texas</div>
+      <h1 class="hero-title">Portfolio</h1>
+      <p class="hero-sub">Creative sessions and wedding stories photographed with a warm, cinematic eye. Filter by category, then open any image fullscreen.</p>
     </section>
 
-    <section class="section">
-      <div class="wrap">
-        <div class="filters" role="tablist" aria-label="Portfolio categories">
-          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
-          <button class="filter-btn" type="button" data-filter="creative" aria-pressed="false">Creative</button>
-          <button class="filter-btn" type="button" data-filter="weddings" aria-pressed="false">Weddings</button>
-        </div>
-        <div class="portfolio-grid" id="portfolioGrid"></div>
-        <p style="margin-top:28px;"><a class="btn" href="/inquire">Inquire about a session</a></p>
+    <section class="inner-page" style="padding-top:0;">
+      <div class="filters" role="tablist" aria-label="Portfolio categories">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter-btn" type="button" data-filter="creative" aria-pressed="false">Creative</button>
+        <button class="filter-btn" type="button" data-filter="weddings" aria-pressed="false">Weddings</button>
       </div>
+      <div class="portfolio-grid" id="portfolioGrid"></div>
+      <p style="margin-top:28px;"><a class="outline-link" href="/inquire">Inquire about a session</a></p>
     </section>
   </main>
 
@@ -109,35 +113,65 @@
     <button class="lightbox-prev" id="lightboxPrev" type="button" aria-label="Previous image">&#8592;</button>
     <img id="lightboxImage" alt="" />
     <button class="lightbox-next" id="lightboxNext" type="button" aria-label="Next image">&#8594;</button>
-    <div class="lightbox-toolbar">
-      <p class="lightbox-caption" id="lightboxCaption"></p>
-    </div>
+    <p class="lightbox-caption" id="lightboxCaption"></p>
   </div>
 
-  <footer class="site-footer">
-    <div class="wrap footer-grid">
-      <div>
-        <a class="brand" href="/">Pictorial Alchemy</a>
-        <p>Wedding photography and video by Alex Martinez, based in McAllen, Texas.</p>
-      </div>
-      <div>
-        <p class="footer-label">Visit</p>
-        <p>McAllen / Rio Grande Valley</p>
-        <p>South Texas &amp; Beyond</p>
-        <p><a href="tel:+19565346057">(956) 534-6057</a></p>
-      </div>
-      <div>
-        <p class="footer-label">Follow</p>
-        <p><a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">@pictorial.alchemist</a></p>
-        <p><a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">@pictorialalchemist</a></p>
-        <p><a href="/inquire">Send an inquiry</a></p>
-      </div>
-    </div>
-    <div class="wrap footer-bottom">
-      <p>© 2026 Pictorial Alchemy. All rights reserved.</p>
-      <p>McAllen · Rio Grande Valley · South Texas</p>
+  <footer>
+    <div class="footer-copy">Pictorial Alchemy · South Texas and Beyond</div>
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/portfolio">Portfolio</a>
+      <a href="/inquire">Inquire</a>
+      <a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/" target="_blank" rel="noopener">Facebook</a>
     </div>
   </footer>
+
+  <div class="inquiry-fab">
+    <button class="inquiry-fab-btn" id="inquiryFabBtn" type="button">Send an inquiry</button>
+  </div>
+
+  <div class="inquiry-modal" id="inquiryModal">
+    <div class="inquiry-modal-inner">
+      <button class="inquiry-modal-close" id="inquiryCloseBtn" type="button" aria-label="Close">&times;</button>
+      <h3>Inquiry</h3>
+      <div class="modal-sub">Tell me a little about your project.</div>
+      <form data-inquiry-form>
+        <label for="session">Session Category <span class="req">*</span></label>
+        <select name="session" id="session" required>
+          <option value="" disabled selected>Select a session type...</option>
+          <option value="Wedding">Wedding</option>
+          <option value="Engagement">Engagement</option>
+          <option value="Elopement">Elopement</option>
+          <option value="Portrait">Portrait</option>
+          <option value="Headshots">Headshots</option>
+          <option value="Private Party">Private Party</option>
+          <option value="Special Event">Special Event</option>
+          <option value="Other">Other</option>
+        </select>
+        <label for="desireddate">Desired Date <span class="req">*</span></label>
+        <input type="date" id="desireddate" name="desireddate" required />
+        <label for="name">Full Name <span class="req">*</span></label>
+        <input type="text" id="name" name="name" placeholder="Your full name" required />
+        <div class="modal-row">
+          <div>
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="(956) 000-0000" required />
+          </div>
+          <div>
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="you@email.com" required />
+          </div>
+        </div>
+        <label for="message">Tell Me About Your Vision</label>
+        <textarea id="message" name="message" placeholder="Share your date, location, and anything else you'd like me to know..."></textarea>
+        <button type="submit" class="modal-submit">Send my inquiry</button>
+        <div class="modal-msg success">Thank you! Your inquiry was received. I'll be in touch within 48 hours.</div>
+        <div class="modal-msg error">Something went wrong. Please try again or reach out directly.</div>
+      </form>
+    </div>
+  </div>
 
   <script src="/assets/js/portfolio-data.js"></script>
   <script src="/assets/js/portfolio.js"></script>

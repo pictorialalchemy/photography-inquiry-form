@@ -22,11 +22,15 @@ Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. Th
 
 Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed.
 
+## Theme
+
+The site keeps the original pictorialalchemy.com dark theme, typography, spacing, and lens mouse effect. Shared styles live in `public/assets/css/site.css`. The lens effect and rotating galleries live in `public/assets/js/site.js`.
+
 ## Homepage hero images
 
-The homepage hero rotates through Alex's curated WebP photographs, starting with `creative24.webp`. To change the slides, edit the `.hero-slide` images in `public/index.html`. If the first homepage photograph changes, also update `og:image`, `twitter:image`, and JSON-LD `image` in that file.
+The homepage gallery rotates through Alex's curated WebP photographs, starting with `creative24.webp`. To change the slides, edit the `.hero-slide` images in `public/index.html`. If the first homepage photograph changes, also update `og:image`, `twitter:image`, and JSON-LD `image` in that file.
 
-Wedding and Creative page heroes work the same way in `public/weddings/index.html` and `public/creative/index.html`.
+Wedding and Creative page galleries work the same way in `public/weddings/index.html` and `public/creative/index.html`.
 
 Do not use preview banners or collages with overlaid words.
 
