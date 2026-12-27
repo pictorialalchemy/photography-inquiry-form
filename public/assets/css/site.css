@@ -1378,6 +1378,7 @@ footer {
   .cover.cover-photo { min-height: 92vh; }
   .cover-photo-img { object-position: 70% 8%; }
   .cover.cover-photo .cover-content { padding: 40px 6% 96px; }
+  .cover.cover-photo .cover-tag { display: none; }
   .inner-page { padding: 40px 5% 50px; }
   .page-header { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 32px; }
   .collection-body { flex-direction: column; gap: 16px; }
