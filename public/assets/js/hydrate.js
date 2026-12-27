@@ -24,6 +24,19 @@
     });
   }
 
+  const DEFAULT_PORTFOLIO_COVER = {
+    src: "/assets/images/portfolio/portfolio-cover.webp",
+    alt: "Portrait of a man in a burgundy coat outdoors",
+  };
+
+  function applyPortfolioCover(manifest) {
+    const img = document.getElementById("portfolioCoverImage");
+    if (!img) return;
+    const cover = manifest && manifest.portfolioCover;
+    img.src = (cover && cover.src) || DEFAULT_PORTFOLIO_COVER.src;
+    img.alt = (cover && cover.alt) || DEFAULT_PORTFOLIO_COVER.alt;
+  }
+
   function updateCards(selector, photos) {
     const cards = document.querySelectorAll(selector);
     cards.forEach(function (card, index) {
@@ -43,6 +56,7 @@
     .then(function (manifest) {
       if (!manifest || !Array.isArray(manifest.photos)) throw new Error("invalid manifest");
       window.PA_MANIFEST = manifest;
+      applyPortfolioCover(manifest);
 
       document.querySelectorAll("[data-hero-slideshow]").forEach(function (gallery) {
         const key = gallery.getAttribute("data-carousel") || "home";

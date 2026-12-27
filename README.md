@@ -30,7 +30,7 @@ The site keeps the original pictorialalchemy.com dark theme, typography, spacing
 
 The live site reads `GET /api/portfolio`. That endpoint returns `manifest.json` from the `MEDIA_BUCKET` R2 bucket. If the manifest does not exist yet, the API returns the built-in 46-photo seed.
 
-Homepage, Wedding, and Creative carousels use photographs marked for those carousels. `/portfolio` uses the full ordered list and category filters.
+Homepage, Wedding, and Creative carousels use photographs marked for those carousels. `/portfolio` uses the full ordered list and category filters. The framed banner at the top of `/portfolio` reads `manifest.portfolioCover`, and falls back to `/assets/images/portfolio/portfolio-cover.webp` when an older manifest does not include a cover yet.
 
 If `/api/portfolio` is unavailable, the pages keep their static photographs and `public/assets/js/portfolio-data.js`.
 
@@ -40,7 +40,7 @@ Alex can manage photographs at `/admin` without editing GitHub or code.
 
 1. Open `/admin`.
 2. Sign in with the 6-digit email code sent to the studio inbox, or with `ADMIN_PASSWORD` if that secret is set.
-3. Upload photographs, drag to reorder, change categories, toggle Home / Weddings / Creative carousel pills, edit title and alt text, or delete a photo.
+3. Upload photographs, drag to reorder, change categories, toggle Home / Weddings / Creative carousel pills, set the Portfolio Cover, edit title and alt text, or delete a photo. The Portfolio Cover bar at the top of `/admin` can upload a new banner or reset to the default outdoor portrait.
 4. Changes save to R2 and appear on the live site immediately.
 
 `/admin` is disallowed in `robots.txt` and is not listed in the sitemap.

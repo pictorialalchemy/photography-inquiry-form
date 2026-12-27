@@ -2,6 +2,7 @@ import { requireAdmin } from "./admin-auth.js";
 import { json } from "./http.js";
 import {
   bucketOrError,
+  cloneDefaultPortfolioCover,
   contentTypeForKey,
   extensionForType,
   readManifest,
@@ -84,7 +85,18 @@ export async function handleManifestPut(request, env) {
     return json({ error: "Send the photo list as JSON." }, 400);
   }
 
+  if (!body || typeof body !== "object") {
+    return json({ error: "Send the photo list as JSON." }, 400);
+  }
+
   const { validateManifest } = await import("./portfolio.js");
+  if (!body.portfolioCover) {
+    const current = await readManifest(env);
+    body = {
+      ...body,
+      portfolioCover: current.manifest.portfolioCover,
+    };
+  }
   const validated = validateManifest(body);
   if (!validated.ok) return json({ error: validated.error }, 400);
 
@@ -117,13 +129,17 @@ export async function handlePhotoDelete(request, env) {
   const photo = current.manifest.photos.find((item) => item.id === id);
   if (!photo) return json({ error: "That photo is already gone." }, 404);
 
+  const cover = current.manifest.portfolioCover || cloneDefaultPortfolioCover();
+  const coverUsesPhoto = cover.src === photo.src || (photo.r2Key && cover.r2Key === photo.r2Key);
   const next = {
     ...current.manifest,
     photos: current.manifest.photos.filter((item) => item.id !== id),
+    portfolioCover: coverUsesPhoto ? cloneDefaultPortfolioCover() : cover,
   };
   const saved = await writeManifest(env, next);
 
-  if (photo.r2Key && photo.r2Key.startsWith("photos/") && !photo.r2Key.includes("..")) {
+  const coverStillUsesUpload = saved.portfolioCover && saved.portfolioCover.r2Key === photo.r2Key;
+  if (photo.r2Key && photo.r2Key.startsWith("photos/") && !photo.r2Key.includes("..") && !coverStillUsesUpload) {
     await ready.bucket.delete(photo.r2Key);
   }
 

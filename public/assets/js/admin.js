@@ -13,10 +13,41 @@
   const uploadList = document.getElementById("uploadList");
   const toast = document.getElementById("toast");
 
-  let manifest = { version: 1, categories: ["creative", "weddings"], photos: [] };
+  const DEFAULT_PORTFOLIO_COVER = {
+    src: "/assets/images/portfolio/portfolio-cover.webp",
+    alt: "Portrait of a man in a burgundy coat outdoors",
+    r2Key: "",
+  };
+
+  let manifest = { version: 1, categories: ["creative", "weddings"], photos: [], portfolioCover: Object.assign({}, DEFAULT_PORTFOLIO_COVER) };
   let filter = "all";
   let saveTimer = null;
   let dragId = null;
+
+  function currentCover() {
+    const cover = manifest.portfolioCover;
+    if (!cover || !cover.src) return Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+    return cover;
+  }
+
+  function renderCoverBar() {
+    const preview = document.getElementById("coverPreview");
+    if (!preview) return;
+    const cover = currentCover();
+    preview.src = cover.src;
+    preview.alt = cover.alt || DEFAULT_PORTFOLIO_COVER.alt;
+  }
+
+  function setPortfolioCover(cover) {
+    manifest.portfolioCover = {
+      src: cover.src,
+      alt: cover.alt || DEFAULT_PORTFOLIO_COVER.alt,
+      r2Key: cover.r2Key || "",
+    };
+    renderCoverBar();
+    renderGrid();
+    queueSave();
+  }
 
   function showMsg(el, text, isError) {
     el.hidden = !text;
@@ -132,6 +163,20 @@
         pills.appendChild(pill);
       });
 
+      const coverPill = document.createElement("button");
+      coverPill.type = "button";
+      coverPill.className = "pill";
+      coverPill.textContent = "Portfolio Cover";
+      coverPill.setAttribute("aria-pressed", String(currentCover().src === photo.src));
+      coverPill.addEventListener("click", function () {
+        setPortfolioCover({
+          src: photo.src,
+          alt: photo.alt || photo.title || DEFAULT_PORTFOLIO_COVER.alt,
+          r2Key: photo.r2Key || "",
+        });
+      });
+      pills.appendChild(coverPill);
+
       const title = document.createElement("input");
       title.value = photo.title || "";
       title.placeholder = "Title";
@@ -176,6 +221,8 @@
             body: JSON.stringify({ id: photo.id }),
           });
           manifest = result.manifest;
+          if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+          renderCoverBar();
           renderFilters();
           renderGrid();
           showToast("Saved — live now");
@@ -231,6 +278,9 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(manifest),
       });
+      if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+      renderCoverBar();
+      renderGrid();
       showToast("Saved — live now");
     } catch (err) {
       showToast(err.message);
@@ -343,11 +393,33 @@
 
   async function loadManager() {
     manifest = await api("/api/portfolio");
+    if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
     loginView.hidden = true;
     managerView.hidden = false;
     logoutBtn.hidden = false;
+    renderCoverBar();
     renderFilters();
     renderGrid();
+  }
+
+  async function uploadCoverFile(file) {
+    if (!file) return;
+    const row = addUploadRow(file.name);
+    try {
+      row.setProgress(8);
+      const webp = await canvasToWebp(file);
+      row.setProgress(20);
+      const uploaded = await uploadBlob(webp, file.name, row);
+      row.setProgress(100);
+      row.done("Uploaded");
+      setPortfolioCover({
+        src: uploaded.src,
+        alt: "Portfolio cover photograph",
+        r2Key: uploaded.r2Key,
+      });
+    } catch (err) {
+      row.done(err.message);
+    }
   }
 
   async function boot() {
@@ -416,6 +488,17 @@
   });
 
   document.getElementById("saveBtn").addEventListener("click", saveManifest);
+  document.getElementById("uploadCoverBtn").addEventListener("click", function () {
+    document.getElementById("coverFileInput").click();
+  });
+  document.getElementById("coverFileInput").addEventListener("change", function () {
+    const input = document.getElementById("coverFileInput");
+    uploadCoverFile(input.files && input.files[0]);
+    input.value = "";
+  });
+  document.getElementById("resetCoverBtn").addEventListener("click", function () {
+    setPortfolioCover(DEFAULT_PORTFOLIO_COVER);
+  });
   document.getElementById("addCategoryBtn").addEventListener("click", function () {
     const name = window.prompt("New category name");
     if (!name) return;
