@@ -6,12 +6,17 @@
   const emailLogin = document.getElementById("emailLogin");
   const passwordForm = document.getElementById("passwordForm");
   const logoutBtn = document.getElementById("logoutBtn");
+  const loginHeaderActions = document.getElementById("loginHeaderActions");
+  const managerHeaderActions = document.getElementById("managerHeaderActions");
   const photoGrid = document.getElementById("photoGrid");
   const filterTabs = document.getElementById("filterTabs");
   const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("fileInput");
   const uploadList = document.getElementById("uploadList");
   const toast = document.getElementById("toast");
+  const saveBtn = document.getElementById("saveBtn");
+  const emptyState = document.getElementById("emptyState");
+  const addPhotosBtn = document.getElementById("addPhotosBtn");
 
   const DEFAULT_PORTFOLIO_COVER = {
     src: "/assets/images/portfolio/portfolio-cover.webp",
@@ -20,9 +25,22 @@
   };
 
   let manifest = { version: 1, categories: ["creative", "weddings"], photos: [], portfolioCover: Object.assign({}, DEFAULT_PORTFOLIO_COVER) };
+  let savedSnapshot = "";
   let filter = "all";
-  let saveTimer = null;
   let dragId = null;
+  let saving = false;
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function snapshotOf(value) {
+    return JSON.stringify({
+      categories: value.categories || [],
+      photos: value.photos || [],
+      portfolioCover: value.portfolioCover || DEFAULT_PORTFOLIO_COVER,
+    });
+  }
 
   function currentCover() {
     const cover = manifest.portfolioCover;
@@ -30,12 +48,55 @@
     return cover;
   }
 
+  function unsavedCount() {
+    if (!savedSnapshot) return 0;
+    const saved = JSON.parse(savedSnapshot);
+    let count = 0;
+    if (JSON.stringify(saved.portfolioCover || {}) !== JSON.stringify(manifest.portfolioCover || {})) count += 1;
+    if (JSON.stringify(saved.categories || []) !== JSON.stringify(manifest.categories || [])) count += 1;
+    const savedPhotos = saved.photos || [];
+    const currentPhotos = manifest.photos || [];
+    const savedById = {};
+    savedPhotos.forEach(function (photo, index) {
+      savedById[photo.id] = { photo: photo, index: index };
+    });
+    currentPhotos.forEach(function (photo, index) {
+      const previous = savedById[photo.id];
+      if (!previous) {
+        count += 1;
+        return;
+      }
+      if (previous.index !== index || JSON.stringify(previous.photo) !== JSON.stringify(photo)) count += 1;
+      delete savedById[photo.id];
+    });
+    count += Object.keys(savedById).length;
+    return count;
+  }
+
+  function markSaved() {
+    savedSnapshot = snapshotOf(manifest);
+    updateSaveButton();
+  }
+
+  function updateSaveButton() {
+    const count = unsavedCount();
+    const dirty = count > 0;
+    saveBtn.disabled = !dirty || saving;
+    saveBtn.classList.toggle("is-dirty", dirty);
+    saveBtn.textContent = dirty ? "Save Changes · " + count : "Save Changes";
+  }
+
   function renderCoverBar() {
     const preview = document.getElementById("coverPreview");
+    const label = document.getElementById("coverLabel");
     if (!preview) return;
     const cover = currentCover();
     preview.src = cover.src;
     preview.alt = cover.alt || DEFAULT_PORTFOLIO_COVER.alt;
+    if (label) {
+      const isDefault = cover.src === DEFAULT_PORTFOLIO_COVER.src;
+      label.textContent = isDefault ? "Default outdoor portrait" : (cover.alt || "Custom portfolio cover");
+    }
   }
 
   function setPortfolioCover(cover) {
@@ -46,7 +107,7 @@
     };
     renderCoverBar();
     renderGrid();
-    queueSave();
+    updateSaveButton();
   }
 
   function showMsg(el, text, isError) {
@@ -82,24 +143,30 @@
   function visiblePhotos() {
     if (filter === "all") return manifest.photos;
     if (filter === "home") return manifest.photos.filter(function (photo) { return photo.featured.home; });
-    if (filter === "weddings-carousel") return manifest.photos.filter(function (photo) { return photo.featured.weddings; });
-    if (filter === "creative-carousel") return manifest.photos.filter(function (photo) { return photo.featured.creative; });
     return manifest.photos.filter(function (photo) { return photo.category === filter; });
+  }
+
+  function countFor(tab) {
+    if (tab === "all") return manifest.photos.length;
+    if (tab === "home") return manifest.photos.filter(function (photo) { return photo.featured.home; }).length;
+    return manifest.photos.filter(function (photo) { return photo.category === tab; }).length;
   }
 
   function renderFilters() {
     const tabs = [
       ["all", "All"],
-      ...manifest.categories.map(function (category) { return [category, labelFor(category)]; }),
-      ["home", "Home Carousel"],
-      ["weddings-carousel", "Wedding Carousel"],
-      ["creative-carousel", "Creative Carousel"],
+      ["creative", "Creative"],
+      ["weddings", "Weddings"],
+      ["home", "Home Slideshow"],
     ];
+    manifest.categories.forEach(function (category) {
+      if (category !== "creative" && category !== "weddings") tabs.push([category, labelFor(category)]);
+    });
     filterTabs.innerHTML = "";
     tabs.forEach(function (tab) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = tab[1];
+      btn.textContent = tab[1] + " (" + countFor(tab[0]) + ")";
       btn.setAttribute("aria-pressed", String(filter === tab[0]));
       btn.addEventListener("click", function () {
         filter = tab[0];
@@ -110,42 +177,123 @@
     });
   }
 
-  function movePhoto(id, delta) {
-    const index = manifest.photos.findIndex(function (photo) { return photo.id === id; });
+  function neighborId(id, delta) {
+    const visible = visiblePhotos();
+    const index = visible.findIndex(function (photo) { return photo.id === id; });
     const next = index + delta;
-    if (index < 0 || next < 0 || next >= manifest.photos.length) return;
+    if (index < 0 || next < 0 || next >= visible.length) return null;
+    return visible[next].id;
+  }
+
+  function movePhoto(id, delta) {
+    const targetId = neighborId(id, delta);
+    if (!targetId) return;
+    reorderPhotos(id, targetId);
+  }
+
+  function reorderPhotos(fromId, toId) {
+    const from = manifest.photos.findIndex(function (item) { return item.id === fromId; });
+    const to = manifest.photos.findIndex(function (item) { return item.id === toId; });
+    if (from < 0 || to < 0 || from === to) return;
     const copy = manifest.photos.slice();
-    const item = copy.splice(index, 1)[0];
-    copy.splice(next, 0, item);
+    const moved = copy.splice(from, 1)[0];
+    copy.splice(to, 0, moved);
     manifest.photos = copy;
+    renderFilters();
     renderGrid();
-    queueSave();
+    updateSaveButton();
+  }
+
+  function cycleCategory(photo) {
+    const categories = manifest.categories.length ? manifest.categories : ["creative", "weddings"];
+    const index = categories.indexOf(photo.category);
+    photo.category = categories[(index + 1) % categories.length];
+    renderFilters();
+    renderGrid();
+    updateSaveButton();
   }
 
   function renderGrid() {
     photoGrid.innerHTML = "";
-    visiblePhotos().forEach(function (photo) {
+    const photos = visiblePhotos();
+    emptyState.hidden = photos.length > 0;
+    photos.forEach(function (photo) {
       const card = document.createElement("article");
       card.className = "photo-card";
-      card.draggable = true;
       card.dataset.id = photo.id;
 
+      const preview = document.createElement("div");
+      preview.className = "photo-preview";
       const img = document.createElement("img");
       img.src = photo.src;
       img.alt = photo.alt || photo.title;
+      preview.appendChild(img);
 
-      const category = document.createElement("select");
-      manifest.categories.forEach(function (value) {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = labelFor(value);
-        if (photo.category === value) option.selected = true;
-        category.appendChild(option);
+      const body = document.createElement("div");
+      body.className = "card-body";
+
+      const toolbar = document.createElement("div");
+      toolbar.className = "card-toolbar";
+
+      const handle = document.createElement("span");
+      handle.className = "drag-handle";
+      handle.title = "Drag to reorder";
+      handle.setAttribute("aria-hidden", "true");
+      handle.textContent = "⋮⋮";
+      card.draggable = true;
+
+      const moves = document.createElement("div");
+      moves.className = "move-controls";
+      const prev = document.createElement("button");
+      prev.type = "button";
+      prev.className = "icon-btn";
+      prev.textContent = "←";
+      prev.setAttribute("aria-label", "Move photograph earlier");
+      prev.addEventListener("click", function () { movePhoto(photo.id, -1); });
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "icon-btn";
+      next.textContent = "→";
+      next.setAttribute("aria-label", "Move photograph later");
+      next.addEventListener("click", function () { movePhoto(photo.id, 1); });
+      moves.appendChild(prev);
+      moves.appendChild(next);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger-icon";
+      del.textContent = "×";
+      del.setAttribute("aria-label", "Delete photograph");
+      del.addEventListener("click", async function () {
+        if (!window.confirm("Delete this photograph from the live site?")) return;
+        try {
+          const result = await api("/api/admin/photo", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: photo.id }),
+          });
+          manifest = result.manifest;
+          if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+          markSaved();
+          renderCoverBar();
+          renderFilters();
+          renderGrid();
+          showToast("Photograph deleted");
+        } catch (err) {
+          showToast(err.message);
+        }
       });
-      category.addEventListener("change", function () {
-        photo.category = category.value;
-        queueSave();
-      });
+
+      toolbar.appendChild(handle);
+      toolbar.appendChild(moves);
+      toolbar.appendChild(del);
+
+      const badge = document.createElement("button");
+      badge.type = "button";
+      badge.className = "cat-badge";
+      badge.textContent = labelFor(photo.category);
+      badge.setAttribute("aria-label", "Change category");
+      badge.addEventListener("click", function () { cycleCategory(photo); });
 
       const pills = document.createElement("div");
       pills.className = "pill-row";
@@ -158,7 +306,8 @@
         pill.addEventListener("click", function () {
           photo.featured[pair[0]] = !photo.featured[pair[0]];
           pill.setAttribute("aria-pressed", String(photo.featured[pair[0]]));
-          queueSave();
+          renderFilters();
+          updateSaveButton();
         });
         pills.appendChild(pill);
       });
@@ -166,7 +315,7 @@
       const coverPill = document.createElement("button");
       coverPill.type = "button";
       coverPill.className = "pill";
-      coverPill.textContent = "Portfolio Cover";
+      coverPill.textContent = "Cover";
       coverPill.setAttribute("aria-pressed", String(currentCover().src === photo.src));
       coverPill.addEventListener("click", function () {
         setPortfolioCover({
@@ -177,67 +326,31 @@
       });
       pills.appendChild(coverPill);
 
+      const fields = document.createElement("div");
+      fields.className = "meta-fields";
       const title = document.createElement("input");
       title.value = photo.title || "";
       title.placeholder = "Title";
-      title.addEventListener("change", function () {
+      title.addEventListener("input", function () {
         photo.title = title.value.trim() || "Photograph";
-        queueSave();
+        updateSaveButton();
       });
-
       const alt = document.createElement("input");
       alt.value = photo.alt || "";
       alt.placeholder = "Alt text";
-      alt.addEventListener("change", function () {
+      alt.addEventListener("input", function () {
         photo.alt = alt.value.trim() || photo.title;
-        queueSave();
+        updateSaveButton();
       });
+      fields.appendChild(title);
+      fields.appendChild(alt);
 
-      const moves = document.createElement("div");
-      moves.className = "move-controls";
-      const up = document.createElement("button");
-      up.type = "button";
-      up.className = "icon-btn";
-      up.textContent = "Move up";
-      up.addEventListener("click", function () { movePhoto(photo.id, -1); });
-      const down = document.createElement("button");
-      down.type = "button";
-      down.className = "icon-btn";
-      down.textContent = "Move down";
-      down.addEventListener("click", function () { movePhoto(photo.id, 1); });
-      moves.appendChild(up);
-      moves.appendChild(down);
-
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "danger-btn";
-      del.textContent = "Delete";
-      del.addEventListener("click", async function () {
-        if (!window.confirm("Delete this photograph from the live site?")) return;
-        try {
-          const result = await api("/api/admin/photo", {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: photo.id }),
-          });
-          manifest = result.manifest;
-          if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
-          renderCoverBar();
-          renderFilters();
-          renderGrid();
-          showToast("Saved — live now");
-        } catch (err) {
-          showToast(err.message);
-        }
-      });
-
-      card.appendChild(img);
-      card.appendChild(category);
-      card.appendChild(pills);
-      card.appendChild(title);
-      card.appendChild(alt);
-      card.appendChild(moves);
-      card.appendChild(del);
+      body.appendChild(toolbar);
+      body.appendChild(badge);
+      body.appendChild(pills);
+      body.appendChild(fields);
+      card.appendChild(preview);
+      card.appendChild(body);
 
       card.addEventListener("dragstart", function () {
         dragId = photo.id;
@@ -251,27 +364,17 @@
       card.addEventListener("drop", function (e) {
         e.preventDefault();
         if (!dragId || dragId === photo.id) return;
-        const from = manifest.photos.findIndex(function (item) { return item.id === dragId; });
-        const to = manifest.photos.findIndex(function (item) { return item.id === photo.id; });
-        if (from < 0 || to < 0) return;
-        const copy = manifest.photos.slice();
-        const moved = copy.splice(from, 1)[0];
-        copy.splice(to, 0, moved);
-        manifest.photos = copy;
-        renderGrid();
-        queueSave();
+        reorderPhotos(dragId, photo.id);
       });
 
       photoGrid.appendChild(card);
     });
   }
 
-  function queueSave() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveManifest, 500);
-  }
-
   async function saveManifest() {
+    if (saving) return;
+    saving = true;
+    updateSaveButton();
     try {
       manifest = await api("/api/admin/manifest", {
         method: "PUT",
@@ -279,11 +382,16 @@
         body: JSON.stringify(manifest),
       });
       if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+      markSaved();
       renderCoverBar();
+      renderFilters();
       renderGrid();
-      showToast("Saved — live now");
+      showToast("Saved and live");
     } catch (err) {
       showToast(err.message);
+    } finally {
+      saving = false;
+      updateSaveButton();
     }
   }
 
@@ -383,8 +491,9 @@
         });
         row.setProgress(100);
         row.done("Uploaded");
+        renderFilters();
         renderGrid();
-        await saveManifest();
+        updateSaveButton();
       } catch (err) {
         row.done(err.message);
       }
@@ -396,7 +505,10 @@
     if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
     loginView.hidden = true;
     managerView.hidden = false;
+    loginHeaderActions.hidden = true;
+    managerHeaderActions.hidden = false;
     logoutBtn.hidden = false;
+    markSaved();
     renderCoverBar();
     renderFilters();
     renderGrid();
@@ -479,6 +591,7 @@
   });
 
   logoutBtn.addEventListener("click", async function () {
+    if (unsavedCount() && !window.confirm("You have unsaved changes. Sign out anyway?")) return;
     await api("/api/admin/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -487,7 +600,8 @@
     window.location.reload();
   });
 
-  document.getElementById("saveBtn").addEventListener("click", saveManifest);
+  saveBtn.addEventListener("click", saveManifest);
+  addPhotosBtn.addEventListener("click", function () { fileInput.click(); });
   document.getElementById("uploadCoverBtn").addEventListener("click", function () {
     document.getElementById("coverFileInput").click();
   });
@@ -506,13 +620,10 @@
     if (!slug) return;
     if (!manifest.categories.includes(slug)) manifest.categories.push(slug);
     renderFilters();
-    queueSave();
+    updateSaveButton();
   });
 
-  document.getElementById("chooseFilesBtn").addEventListener("click", function () { fileInput.click(); });
-  dropzone.addEventListener("click", function (e) {
-    if (e.target.id !== "chooseFilesBtn") fileInput.click();
-  });
+  dropzone.addEventListener("click", function () { fileInput.click(); });
   fileInput.addEventListener("change", function () {
     handleFiles(fileInput.files);
     fileInput.value = "";
@@ -531,6 +642,12 @@
   });
   dropzone.addEventListener("drop", function (e) {
     handleFiles(e.dataTransfer.files);
+  });
+
+  window.addEventListener("beforeunload", function (e) {
+    if (!unsavedCount()) return;
+    e.preventDefault();
+    e.returnValue = "";
   });
 
   boot();

@@ -12,36 +12,50 @@
   <link rel="stylesheet" href="/assets/css/admin.css" />
 </head>
 <body>
-  <header class="admin-top">
-    <a class="admin-brand" href="/">Pictorial Alchemy</a>
-    <div class="admin-top-actions">
-      <a class="ghost-link" href="/" target="_blank" rel="noopener">View Live Site</a>
-      <button class="ghost-btn" id="logoutBtn" type="button" hidden>Sign out</button>
+  <header class="admin-top" id="adminTop">
+    <div class="admin-brand-wrap">
+      <img class="admin-mark" src="/admin/apple-touch-icon.png" alt="" width="36" height="36" />
+      <div class="admin-brand-copy">
+        <a class="admin-brand" href="/">Pictorial Alchemy · Studio</a>
+        <span class="admin-kicker">Photo Manager</span>
+      </div>
+    </div>
+    <div class="admin-top-actions" id="loginHeaderActions">
+      <a class="ghost-link" href="/" target="_blank" rel="noopener">View Site ↗</a>
+    </div>
+    <div class="admin-top-actions" id="managerHeaderActions" hidden>
+      <button class="gold-btn" id="addPhotosBtn" type="button">+ Add Photos</button>
+      <button class="save-btn" id="saveBtn" type="button" disabled>Save Changes</button>
+      <a class="ghost-link" href="/" target="_blank" rel="noopener">View Site ↗</a>
+      <button class="ghost-btn" id="logoutBtn" type="button">Sign out</button>
     </div>
   </header>
 
   <main class="admin-main">
-    <section class="login-card" id="loginView">
-      <p class="eyebrow">Private studio tools</p>
-      <h1>Photo Manager</h1>
-      <p class="lede">Sign in to upload, reorder, and publish photographs. Changes appear on the live site immediately.</p>
-      <p class="notice" id="loginNotice" hidden></p>
+    <section class="login-stage" id="loginView">
+      <div class="login-card">
+        <img class="login-mark" src="/admin/apple-touch-icon.png" alt="Pictorial Alchemy studio emblem" width="72" height="72" />
+        <p class="eyebrow">Private studio tools</p>
+        <h1>Photo Manager</h1>
+        <p class="lede">Sign in with a 6-digit email code to upload, arrange, and publish photographs.</p>
+        <p class="notice" id="loginNotice" hidden></p>
 
-      <div id="emailLogin" hidden>
-        <button class="gold-btn" id="requestCodeBtn" type="button">Email me a 6-digit code</button>
-        <form id="codeForm" class="stack-form">
-          <label for="loginCode">6-digit code</label>
-          <input id="loginCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
-          <button class="gold-btn" type="submit">Sign in with code</button>
+        <div id="emailLogin" hidden>
+          <button class="gold-btn gold-btn-block" id="requestCodeBtn" type="button">Email me a 6-digit code</button>
+          <form id="codeForm" class="stack-form">
+            <label for="loginCode">6-digit code</label>
+            <input id="loginCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+            <button class="gold-btn gold-btn-block" type="submit">Sign in with code</button>
+          </form>
+        </div>
+
+        <form id="passwordForm" class="stack-form" hidden>
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
+          <button class="gold-btn gold-btn-block" type="submit">Sign in with password</button>
         </form>
+        <p class="form-msg" id="loginMsg" hidden></p>
       </div>
-
-      <form id="passwordForm" class="stack-form" hidden>
-        <label for="loginPassword">Password</label>
-        <input id="loginPassword" name="password" type="password" autocomplete="current-password" />
-        <button class="gold-btn" type="submit">Sign in with password</button>
-      </form>
-      <p class="form-msg" id="loginMsg" hidden></p>
     </section>
 
     <section id="managerView" hidden>
@@ -49,41 +63,29 @@
         <img id="coverPreview" src="/assets/images/portfolio/portfolio-cover.webp" alt="Current portfolio cover" />
         <div class="cover-bar-copy">
           <p class="eyebrow">Portfolio Cover</p>
-          <h2>Banner at the top of /portfolio</h2>
-          <p class="lede">Upload a new cover, promote any library photograph, or restore the default outdoor portrait.</p>
-          <div class="manager-actions">
-            <button class="gold-btn" id="uploadCoverBtn" type="button">Upload New Cover</button>
-            <button class="ghost-btn" id="resetCoverBtn" type="button">Reset to Default</button>
-          </div>
+          <p class="cover-label" id="coverLabel">Banner at the top of /portfolio</p>
+        </div>
+        <div class="cover-bar-actions">
+          <button class="ghost-btn" id="uploadCoverBtn" type="button">Upload Cover</button>
+          <button class="ghost-btn" id="resetCoverBtn" type="button">Reset</button>
         </div>
         <input id="coverFileInput" type="file" accept="image/*" hidden />
-      </div>
-
-      <div class="manager-head">
-        <div>
-          <p class="eyebrow">Studio library</p>
-          <h1>Organize photographs</h1>
-          <p class="lede">Drag to reorder. Toggle Home, Weddings, Creative, or Portfolio Cover.</p>
-        </div>
-        <div class="manager-actions">
-          <button class="gold-btn" id="saveBtn" type="button">Save / Publish</button>
-        </div>
       </div>
 
       <div class="dropzone" id="dropzone" tabindex="0">
         <input id="fileInput" type="file" accept="image/*" multiple hidden />
         <p class="drop-title">Drop photographs here</p>
-        <p class="drop-copy">or tap to choose from your camera roll or files. Images are resized to fast WebP before upload.</p>
-        <button class="ghost-btn" id="chooseFilesBtn" type="button">Choose photographs</button>
+        <p class="drop-copy">or tap + Add Photos. Images convert to fast WebP before upload.</p>
       </div>
       <div class="upload-list" id="uploadList" hidden></div>
 
       <div class="toolbar">
         <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Photo filters"></div>
-        <button class="ghost-btn" id="addCategoryBtn" type="button">+ Add Category</button>
+        <button class="text-btn" id="addCategoryBtn" type="button">+ Category</button>
       </div>
 
       <div class="photo-grid" id="photoGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>No photographs in this view yet.</p>
     </section>
   </main>
 

@@ -40,8 +40,8 @@ Alex can manage photographs at `/admin` without editing GitHub or code.
 
 1. Open `/admin`.
 2. Sign in with the 6-digit email code sent to the studio inbox, or with `ADMIN_PASSWORD` if that secret is set.
-3. Upload photographs, drag to reorder, change categories, toggle Home / Weddings / Creative carousel pills, set the Portfolio Cover, edit title and alt text, or delete a photo. The Portfolio Cover bar at the top of `/admin` can upload a new banner or reset to the default outdoor portrait.
-4. Changes save to R2 and appear on the live site immediately.
+3. Upload photographs, drag or use the arrow buttons to reorder, tap a category badge to switch Creative and Weddings, toggle Home / Weddings / Creative / Cover pills, set the Portfolio Cover, edit title and alt text, or delete a photo. Filter pills show All, Creative, Weddings, and Home Slideshow with counts. The compact Portfolio Cover bar can upload a new banner or reset to the default outdoor portrait.
+4. Tap **Save Changes** to write the library to R2. Saved photographs appear on the live site immediately. Delete still publishes at once after confirmation.
 
 `/admin` is disallowed in `robots.txt` and is not listed in the sitemap.
 
