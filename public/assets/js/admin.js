@@ -2,6 +2,7 @@
   const loginView = document.getElementById("loginView");
   const managerView = document.getElementById("managerView");
   const loginNotice = document.getElementById("loginNotice");
+  const loginLede = document.getElementById("loginLede");
   const loginMsg = document.getElementById("loginMsg");
   const emailLogin = document.getElementById("emailLogin");
   const passwordForm = document.getElementById("passwordForm");
@@ -543,6 +544,15 @@
       }
       emailLogin.hidden = !auth.methods.emailCode;
       passwordForm.hidden = !auth.methods.password;
+      if (loginLede) {
+        if (auth.methods.emailCode && auth.methods.password) {
+          loginLede.textContent = "Sign in with a 6-digit email code or the studio password.";
+        } else if (auth.methods.emailCode) {
+          loginLede.textContent = "Sign in with a 6-digit email code to upload, arrange, and publish photographs.";
+        } else if (auth.methods.password) {
+          loginLede.textContent = "Sign in with the studio password to upload, arrange, and publish photographs.";
+        }
+      }
       if (auth.authenticated) await loadManager();
     } catch (err) {
       showMsg(loginMsg, err.message, true);

@@ -37,7 +37,7 @@
         <img class="login-mark" src="/admin/apple-touch-icon.png" alt="Pictorial Alchemy studio emblem" width="72" height="72" />
         <p class="eyebrow">Private studio tools</p>
         <h1>Photo Manager</h1>
-        <p class="lede">Sign in with a 6-digit email code to upload, arrange, and publish photographs.</p>
+        <p class="lede" id="loginLede">Sign in to upload, arrange, and publish photographs.</p>
         <p class="notice" id="loginNotice" hidden></p>
 
         <div id="emailLogin" hidden>
@@ -74,8 +74,8 @@
 
       <div class="dropzone" id="dropzone" tabindex="0">
         <input id="fileInput" type="file" accept="image/*" multiple hidden />
-        <p class="drop-title">Drop photographs here</p>
-        <p class="drop-copy">or tap + Add Photos. Images convert to fast WebP before upload.</p>
+        <p class="drop-title">Drop photographs here, or tap + Add Photos</p>
+        <p class="drop-copy">Images convert to fast WebP before upload.</p>
       </div>
       <div class="upload-list" id="uploadList" hidden></div>
 
