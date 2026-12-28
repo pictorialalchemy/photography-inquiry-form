@@ -1,0 +1,25 @@
+# Icon files are replaced in place. Revalidate so browsers do not keep a
+# previous favicon or Apple touch icon after a redesign.
+/favicon.ico
+  Cache-Control: public, max-age=0, must-revalidate
+
+/favicon-32x32.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/favicon-512.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/admin/favicon.ico
+  Cache-Control: public, max-age=0, must-revalidate
+
+/admin/favicon-32x32.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/admin/favicon-512.png
+  Cache-Control: public, max-age=0, must-revalidate
+
+/admin/apple-touch-icon.png
+  Cache-Control: public, max-age=0, must-revalidate
