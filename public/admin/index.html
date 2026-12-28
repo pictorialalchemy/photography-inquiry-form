@@ -9,6 +9,15 @@
   <link rel="icon" href="/admin/favicon-32x32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/admin/favicon-512.png" type="image/png" sizes="512x512" />
   <link rel="apple-touch-icon" href="/admin/apple-touch-icon.png" sizes="180x180" />
+  <script>
+    (function () {
+      var theme = "dark";
+      try {
+        if (localStorage.getItem("pa_admin_theme") === "light") theme = "light";
+      } catch (err) {}
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <link rel="stylesheet" href="/assets/css/admin.css" />
 </head>
 <body>
@@ -20,6 +29,10 @@
         <span class="admin-kicker">Photo Manager</span>
       </div>
     </div>
+    <button class="ghost-btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light theme">
+      <span class="theme-icon" aria-hidden="true">☀</span>
+      <span class="theme-label">Light</span>
+    </button>
     <button class="ghost-btn logout-btn" id="logoutBtn" type="button" hidden>Sign out</button>
     <div class="admin-top-actions" id="loginHeaderActions">
       <a class="ghost-link" href="/" target="_blank" rel="noopener">View Site ↗</a>

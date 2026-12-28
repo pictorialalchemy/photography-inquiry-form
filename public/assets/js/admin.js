@@ -18,6 +18,24 @@
   const saveBtn = document.getElementById("saveBtn");
   const emptyState = document.getElementById("emptyState");
   const addPhotosBtn = document.getElementById("addPhotosBtn");
+  const themeToggle = document.getElementById("themeToggle");
+  const THEME_KEY = "pa_admin_theme";
+
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  }
+
+  function applyTheme(theme) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
+    if (!themeToggle) return;
+    const light = next === "light";
+    themeToggle.setAttribute("aria-pressed", String(light));
+    themeToggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+    themeToggle.querySelector(".theme-icon").textContent = light ? "☾" : "☀";
+    themeToggle.querySelector(".theme-label").textContent = light ? "Dark" : "Light";
+  }
 
   const DEFAULT_PORTFOLIO_COVER = {
     src: "/assets/images/portfolio/portfolio-cover.webp",
@@ -659,6 +677,13 @@
     e.preventDefault();
     e.returnValue = "";
   });
+
+  if (themeToggle) {
+    applyTheme(currentTheme());
+    themeToggle.addEventListener("click", function () {
+      applyTheme(currentTheme() === "light" ? "dark" : "light");
+    });
+  }
 
   boot();
 })();
