@@ -121,7 +121,7 @@
 
   function boot(manifest) {
     if (manifest && Array.isArray(manifest.photos) && manifest.photos.length) {
-      items = manifest.photos;
+      items = manifest.photos.filter(function (photo) { return photo && photo.hidden !== true; });
       categories = Array.isArray(manifest.categories) && manifest.categories.length
         ? manifest.categories
         : ["creative", "weddings"];

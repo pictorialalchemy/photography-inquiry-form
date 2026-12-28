@@ -451,9 +451,18 @@
       : [];
     const fallbackPhotos = Array.isArray(window.PA_PORTFOLIO) ? window.PA_PORTFOLIO : [];
     const source = manifestPhotos.length ? manifestPhotos : fallbackPhotos;
+    const published = source.filter(function (photo) {
+      return photo && photo.src && photo.hidden !== true;
+    });
+    const stripPhotos = published.filter(function (photo) {
+      return photo.featured && photo.featured.creativeStrip;
+    });
+    const poolSource = stripPhotos.length >= 3
+      ? stripPhotos
+      : published.filter(function (photo) { return photo.category === "creative"; });
     const seen = {};
-    return source.filter(function (photo) {
-      if (!photo || photo.category !== "creative" || !photo.src || seen[photo.src]) return false;
+    return poolSource.filter(function (photo) {
+      if (seen[photo.src]) return false;
       seen[photo.src] = true;
       return true;
     });

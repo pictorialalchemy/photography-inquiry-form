@@ -1,9 +1,13 @@
 /* Hydrate carousels and category cards from GET /api/portfolio.
    Static HTML remains the fallback if the API is unavailable. */
 (function () {
+  function isPublished(photo) {
+    return photo && photo.hidden !== true;
+  }
+
   function featuredPhotos(manifest, key) {
     return (manifest.photos || []).filter(function (photo) {
-      return photo.featured && photo.featured[key];
+      return isPublished(photo) && photo.featured && photo.featured[key];
     });
   }
 
@@ -65,13 +69,14 @@
 
       const homeWeddings = featuredPhotos(manifest, "weddings");
       const homeCreative = featuredPhotos(manifest, "creative");
+      const publishedPhotos = (manifest.photos || []).filter(isPublished);
       updateCards(
         '.category-card[data-category-card="weddings"], .category-card[href="/weddings"], .category-card[href="/portfolio?filter=weddings"]',
         homeWeddings
       );
       updateCards(
         '.category-card[data-category-card="creative"], .category-card[href="/creative"], .category-card[href="/portfolio?filter=creative"]:not([data-creative-fade])',
-        homeCreative.length ? homeCreative : manifest.photos
+        homeCreative.length ? homeCreative : publishedPhotos
       );
       const portfolioCard = document.querySelector('.category-card[href="/portfolio"] img');
       if (portfolioCard) {

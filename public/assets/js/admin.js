@@ -11,7 +11,6 @@
   const managerHeaderActions = document.getElementById("managerHeaderActions");
   const photoGrid = document.getElementById("photoGrid");
   const filterTabs = document.getElementById("filterTabs");
-  const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("fileInput");
   const uploadList = document.getElementById("uploadList");
   const toast = document.getElementById("toast");
@@ -19,7 +18,32 @@
   const emptyState = document.getElementById("emptyState");
   const addPhotosBtn = document.getElementById("addPhotosBtn");
   const themeToggle = document.getElementById("themeToggle");
+  const selectModeBtn = document.getElementById("selectModeBtn");
+  const dropOverlay = document.getElementById("dropOverlay");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const editDrawer = document.getElementById("editDrawer");
+  const drawerImage = document.getElementById("drawerImage");
+  const drawerCaption = document.getElementById("drawerCaption");
+  const drawerCategory = document.getElementById("drawerCategory");
+  const drawerVisibility = document.getElementById("drawerVisibility");
+  const drawerCoverBtn = document.getElementById("drawerCoverBtn");
+  const drawerMoveEarlier = document.getElementById("drawerMoveEarlier");
+  const drawerMoveLater = document.getElementById("drawerMoveLater");
+  const drawerDeleteBtn = document.getElementById("drawerDeleteBtn");
+  const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+  const bulkBar = document.getElementById("bulkBar");
+  const bulkCount = document.getElementById("bulkCount");
+  const sheetBackdrop = document.getElementById("sheetBackdrop");
+  const choiceSheet = document.getElementById("choiceSheet");
+  const choiceTitle = document.getElementById("choiceTitle");
+  const choiceList = document.getElementById("choiceList");
   const THEME_KEY = "pa_admin_theme";
+  const PLACE_KEYS = [
+    ["home", "Home Slideshow"],
+    ["weddings", "Weddings Slideshow"],
+    ["creative", "Creative Hero Slideshow"],
+    ["creativeStrip", "Creative 3-Box Strip"],
+  ];
 
   function currentTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -48,9 +72,36 @@
   let filter = "all";
   let dragId = null;
   let saving = false;
+  let selectMode = false;
+  let selectedIds = {};
+  let editingId = null;
+  let dragDepth = 0;
+  let choiceHandler = null;
 
-  function clone(value) {
-    return JSON.parse(JSON.stringify(value));
+  function featuredOf(photo) {
+    const featured = photo && photo.featured && typeof photo.featured === "object" ? photo.featured : {};
+    return {
+      home: Boolean(featured.home),
+      weddings: Boolean(featured.weddings),
+      creative: Boolean(featured.creative),
+      creativeStrip: Boolean(featured.creativeStrip),
+    };
+  }
+
+  function normalizePhoto(photo) {
+    photo.featured = featuredOf(photo);
+    photo.hidden = Boolean(photo.hidden);
+    photo.title = photo.title || "Photograph";
+    photo.alt = photo.alt || photo.title;
+    return photo;
+  }
+
+  function normalizeManifest(value) {
+    const next = value && typeof value === "object" ? value : {};
+    next.categories = Array.isArray(next.categories) && next.categories.length ? next.categories : ["creative", "weddings"];
+    next.photos = Array.isArray(next.photos) ? next.photos.map(normalizePhoto) : [];
+    if (!next.portfolioCover) next.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+    return next;
   }
 
   function snapshotOf(value) {
@@ -65,6 +116,10 @@
     const cover = manifest.portfolioCover;
     if (!cover || !cover.src) return Object.assign({}, DEFAULT_PORTFOLIO_COVER);
     return cover;
+  }
+
+  function photoById(id) {
+    return manifest.photos.find(function (photo) { return photo.id === id; }) || null;
   }
 
   function unsavedCount() {
@@ -102,7 +157,7 @@
     const dirty = count > 0;
     saveBtn.disabled = !dirty || saving;
     saveBtn.classList.toggle("is-dirty", dirty);
-    saveBtn.textContent = dirty ? "Save Changes · " + count : "Save Changes";
+    saveBtn.textContent = dirty ? "Save · " + count : "Save";
   }
 
   function renderCoverBar() {
@@ -126,6 +181,7 @@
     };
     renderCoverBar();
     renderGrid();
+    if (editingId) fillDrawer(photoById(editingId));
     updateSaveButton();
   }
 
@@ -159,16 +215,33 @@
     return category.replace(/-/g, " ").replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
   }
 
+  function captionOf(photo) {
+    return photo.title || photo.alt || "Photograph";
+  }
+
+  function hasPlacement(photo) {
+    const featured = featuredOf(photo);
+    return featured.home || featured.weddings || featured.creative || featured.creativeStrip;
+  }
+
   function visiblePhotos() {
     if (filter === "all") return manifest.photos;
-    if (filter === "home") return manifest.photos.filter(function (photo) { return photo.featured.home; });
+    if (filter === "home") return manifest.photos.filter(function (photo) { return featuredOf(photo).home; });
+    if (filter === "creativeStrip") return manifest.photos.filter(function (photo) { return featuredOf(photo).creativeStrip; });
+    if (filter === "hidden") return manifest.photos.filter(function (photo) { return photo.hidden; });
     return manifest.photos.filter(function (photo) { return photo.category === filter; });
   }
 
   function countFor(tab) {
     if (tab === "all") return manifest.photos.length;
-    if (tab === "home") return manifest.photos.filter(function (photo) { return photo.featured.home; }).length;
+    if (tab === "home") return manifest.photos.filter(function (photo) { return featuredOf(photo).home; }).length;
+    if (tab === "creativeStrip") return manifest.photos.filter(function (photo) { return featuredOf(photo).creativeStrip; }).length;
+    if (tab === "hidden") return manifest.photos.filter(function (photo) { return photo.hidden; }).length;
     return manifest.photos.filter(function (photo) { return photo.category === tab; }).length;
+  }
+
+  function selectedPhotos() {
+    return manifest.photos.filter(function (photo) { return selectedIds[photo.id]; });
   }
 
   function renderFilters() {
@@ -177,6 +250,8 @@
       ["creative", "Creative"],
       ["weddings", "Weddings"],
       ["home", "Home Slideshow"],
+      ["creativeStrip", "Creative Strip"],
+      ["hidden", "Hidden"],
     ];
     manifest.categories.forEach(function (category) {
       if (category !== "creative" && category !== "weddings") tabs.push([category, labelFor(category)]);
@@ -220,16 +295,12 @@
     manifest.photos = copy;
     renderFilters();
     renderGrid();
+    if (editingId) fillDrawer(photoById(editingId));
     updateSaveButton();
   }
 
-  function cycleCategory(photo) {
-    const categories = manifest.categories.length ? manifest.categories : ["creative", "weddings"];
-    const index = categories.indexOf(photo.category);
-    photo.category = categories[(index + 1) % categories.length];
-    renderFilters();
-    renderGrid();
-    updateSaveButton();
+  function canDragTiles() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches && !selectMode;
   }
 
   function renderGrid() {
@@ -237,157 +308,180 @@
     const photos = visiblePhotos();
     emptyState.hidden = photos.length > 0;
     photos.forEach(function (photo) {
-      const card = document.createElement("article");
-      card.className = "photo-card";
-      card.dataset.id = photo.id;
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "photo-tile" + (photo.hidden ? " is-hidden" : "") + (selectedIds[photo.id] ? " is-selected" : "");
+      tile.dataset.id = photo.id;
+      tile.setAttribute("aria-label", (selectMode ? "Select " : "Edit ") + captionOf(photo));
 
-      const preview = document.createElement("div");
-      preview.className = "photo-preview";
+      const frame = document.createElement("div");
+      frame.className = "photo-frame";
       const img = document.createElement("img");
       img.src = photo.src;
       img.alt = photo.alt || photo.title;
-      preview.appendChild(img);
+      frame.appendChild(img);
 
-      const body = document.createElement("div");
-      body.className = "card-body";
+      if (selectMode) {
+        const check = document.createElement("span");
+        check.className = "select-check";
+        check.setAttribute("aria-hidden", "true");
+        check.textContent = "✓";
+        frame.appendChild(check);
+      } else if (photo.hidden) {
+        const badge = document.createElement("span");
+        badge.className = "hidden-badge";
+        badge.textContent = "Hidden";
+        frame.appendChild(badge);
+      } else if (hasPlacement(photo)) {
+        const dot = document.createElement("span");
+        dot.className = "status-dot";
+        dot.title = "Used in a slideshow or strip";
+        frame.appendChild(dot);
+      }
 
-      const toolbar = document.createElement("div");
-      toolbar.className = "card-toolbar";
+      const caption = document.createElement("p");
+      caption.className = "photo-caption";
+      caption.textContent = captionOf(photo);
 
-      const handle = document.createElement("span");
-      handle.className = "drag-handle";
-      handle.title = "Drag to reorder";
-      handle.setAttribute("aria-hidden", "true");
-      handle.textContent = "⋮⋮";
-      card.draggable = true;
+      tile.appendChild(frame);
+      tile.appendChild(caption);
 
-      const moves = document.createElement("div");
-      moves.className = "move-controls";
-      const prev = document.createElement("button");
-      prev.type = "button";
-      prev.className = "icon-btn";
-      prev.textContent = "←";
-      prev.setAttribute("aria-label", "Move photograph earlier");
-      prev.addEventListener("click", function () { movePhoto(photo.id, -1); });
-      const next = document.createElement("button");
-      next.type = "button";
-      next.className = "icon-btn";
-      next.textContent = "→";
-      next.setAttribute("aria-label", "Move photograph later");
-      next.addEventListener("click", function () { movePhoto(photo.id, 1); });
-      moves.appendChild(prev);
-      moves.appendChild(next);
-
-      const del = document.createElement("button");
-      del.type = "button";
-      del.className = "danger-icon";
-      del.textContent = "×";
-      del.setAttribute("aria-label", "Delete photograph");
-      del.addEventListener("click", async function () {
-        if (!window.confirm("Delete this photograph from the live site?")) return;
-        try {
-          const result = await api("/api/admin/photo", {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: photo.id }),
-          });
-          manifest = result.manifest;
-          if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
-          markSaved();
-          renderCoverBar();
-          renderFilters();
+      tile.addEventListener("click", function () {
+        if (selectMode) {
+          if (selectedIds[photo.id]) delete selectedIds[photo.id];
+          else selectedIds[photo.id] = true;
           renderGrid();
-          showToast("Photograph deleted");
-        } catch (err) {
-          showToast(err.message);
+          updateBulkBar();
+          return;
         }
+        openDrawer(photo.id);
       });
 
-      toolbar.appendChild(handle);
-      toolbar.appendChild(moves);
-      toolbar.appendChild(del);
-
-      const badge = document.createElement("button");
-      badge.type = "button";
-      badge.className = "cat-badge";
-      badge.textContent = labelFor(photo.category);
-      badge.setAttribute("aria-label", "Change category");
-      badge.addEventListener("click", function () { cycleCategory(photo); });
-
-      const pills = document.createElement("div");
-      pills.className = "pill-row";
-      [["home", "Home"], ["weddings", "Weddings"], ["creative", "Creative"]].forEach(function (pair) {
-        const pill = document.createElement("button");
-        pill.type = "button";
-        pill.className = "pill";
-        pill.textContent = pair[1];
-        pill.setAttribute("aria-pressed", String(Boolean(photo.featured[pair[0]])));
-        pill.addEventListener("click", function () {
-          photo.featured[pair[0]] = !photo.featured[pair[0]];
-          pill.setAttribute("aria-pressed", String(photo.featured[pair[0]]));
-          renderFilters();
-          updateSaveButton();
+      if (canDragTiles()) {
+        tile.draggable = true;
+        tile.addEventListener("dragstart", function () {
+          dragId = photo.id;
+          tile.classList.add("dragging");
         });
-        pills.appendChild(pill);
-      });
-
-      const coverPill = document.createElement("button");
-      coverPill.type = "button";
-      coverPill.className = "pill";
-      coverPill.textContent = "Cover";
-      coverPill.setAttribute("aria-pressed", String(currentCover().src === photo.src));
-      coverPill.addEventListener("click", function () {
-        setPortfolioCover({
-          src: photo.src,
-          alt: photo.alt || photo.title || DEFAULT_PORTFOLIO_COVER.alt,
-          r2Key: photo.r2Key || "",
+        tile.addEventListener("dragend", function () {
+          dragId = null;
+          tile.classList.remove("dragging");
         });
-      });
-      pills.appendChild(coverPill);
+        tile.addEventListener("dragover", function (e) { e.preventDefault(); });
+        tile.addEventListener("drop", function (e) {
+          e.preventDefault();
+          if (!dragId || dragId === photo.id) return;
+          reorderPhotos(dragId, photo.id);
+        });
+      }
 
-      const fields = document.createElement("div");
-      fields.className = "meta-fields";
-      const title = document.createElement("input");
-      title.value = photo.title || "";
-      title.placeholder = "Title";
-      title.addEventListener("input", function () {
-        photo.title = title.value.trim() || "Photograph";
-        updateSaveButton();
-      });
-      const alt = document.createElement("input");
-      alt.value = photo.alt || "";
-      alt.placeholder = "Alt text";
-      alt.addEventListener("input", function () {
-        photo.alt = alt.value.trim() || photo.title;
-        updateSaveButton();
-      });
-      fields.appendChild(title);
-      fields.appendChild(alt);
-
-      body.appendChild(toolbar);
-      body.appendChild(badge);
-      body.appendChild(pills);
-      body.appendChild(fields);
-      card.appendChild(preview);
-      card.appendChild(body);
-
-      card.addEventListener("dragstart", function () {
-        dragId = photo.id;
-        card.classList.add("dragging");
-      });
-      card.addEventListener("dragend", function () {
-        dragId = null;
-        card.classList.remove("dragging");
-      });
-      card.addEventListener("dragover", function (e) { e.preventDefault(); });
-      card.addEventListener("drop", function (e) {
-        e.preventDefault();
-        if (!dragId || dragId === photo.id) return;
-        reorderPhotos(dragId, photo.id);
-      });
-
-      photoGrid.appendChild(card);
+      photoGrid.appendChild(tile);
     });
+  }
+
+  function fillCategorySelect(select, value) {
+    select.innerHTML = "";
+    (manifest.categories.length ? manifest.categories : ["creative", "weddings"]).forEach(function (category) {
+      const option = document.createElement("option");
+      option.value = category;
+      option.textContent = labelFor(category);
+      select.appendChild(option);
+    });
+    select.value = value;
+  }
+
+  function fillDrawer(photo) {
+    if (!photo) return;
+    drawerImage.src = photo.src;
+    drawerImage.alt = photo.alt || photo.title || "Photograph";
+    drawerCaption.value = captionOf(photo);
+    fillCategorySelect(drawerCategory, photo.category);
+    drawerVisibility.querySelectorAll("button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(String(photo.hidden) === btn.getAttribute("data-hidden")));
+    });
+    document.getElementById("placeHome").checked = featuredOf(photo).home;
+    document.getElementById("placeWeddings").checked = featuredOf(photo).weddings;
+    document.getElementById("placeCreative").checked = featuredOf(photo).creative;
+    document.getElementById("placeCreativeStrip").checked = featuredOf(photo).creativeStrip;
+    const isCover = currentCover().src === photo.src;
+    drawerCoverBtn.textContent = isCover ? "Current Portfolio Cover" : "Set as Portfolio Cover";
+    drawerMoveEarlier.disabled = !neighborId(photo.id, -1);
+    drawerMoveLater.disabled = !neighborId(photo.id, 1);
+  }
+
+  function openDrawer(id) {
+    const photo = photoById(id);
+    if (!photo) return;
+    editingId = id;
+    fillDrawer(photo);
+    drawerBackdrop.hidden = false;
+    editDrawer.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) drawerCaption.focus();
+  }
+
+  function closeDrawer() {
+    editingId = null;
+    drawerBackdrop.hidden = true;
+    editDrawer.hidden = true;
+    if (!selectMode) document.body.style.overflow = "";
+  }
+
+  function applyCaption(photo, value) {
+    const caption = String(value || "").trim() || "Photograph";
+    photo.title = caption;
+    photo.alt = caption;
+  }
+
+  function setSelectMode(on) {
+    selectMode = Boolean(on);
+    if (!selectMode) selectedIds = {};
+    selectModeBtn.setAttribute("aria-pressed", String(selectMode));
+    selectModeBtn.textContent = selectMode ? "Selecting" : "Select";
+    if (selectMode) closeDrawer();
+    renderGrid();
+    updateBulkBar();
+  }
+
+  function updateBulkBar() {
+    const count = selectedPhotos().length;
+    bulkBar.hidden = !selectMode;
+    bulkCount.textContent = count + " selected";
+    document.body.classList.toggle("is-selecting", selectMode);
+  }
+
+  function openChoice(title, choices, handler) {
+    choiceTitle.textContent = title;
+    choiceList.innerHTML = "";
+    choiceHandler = handler;
+    choices.forEach(function (choice) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = choice.label;
+      btn.addEventListener("click", function () {
+        const run = choiceHandler;
+        closeChoice();
+        if (run) run(choice.value);
+      });
+      choiceList.appendChild(btn);
+    });
+    sheetBackdrop.hidden = false;
+    choiceSheet.hidden = false;
+  }
+
+  function closeChoice() {
+    choiceHandler = null;
+    sheetBackdrop.hidden = true;
+    choiceSheet.hidden = true;
+  }
+
+  async function deletePhotoById(id) {
+    const result = await api("/api/admin/photo", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: id }),
+    });
+    manifest = normalizeManifest(result.manifest);
   }
 
   async function saveManifest() {
@@ -395,16 +489,16 @@
     saving = true;
     updateSaveButton();
     try {
-      manifest = await api("/api/admin/manifest", {
+      manifest = normalizeManifest(await api("/api/admin/manifest", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(manifest),
-      });
-      if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+      }));
       markSaved();
       renderCoverBar();
       renderFilters();
       renderGrid();
+      if (editingId) fillDrawer(photoById(editingId));
       showToast("Saved and live");
     } catch (err) {
       showToast(err.message);
@@ -490,7 +584,9 @@
   }
 
   async function handleFiles(fileList) {
-    const files = Array.from(fileList || []);
+    const files = Array.from(fileList || []).filter(function (file) {
+      return file && String(file.type || "").indexOf("image/") === 0;
+    });
     for (const file of files) {
       const row = addUploadRow(file.name);
       try {
@@ -506,7 +602,8 @@
           title: title,
           alt: title,
           category: manifest.categories[0] || "creative",
-          featured: { home: false, weddings: false, creative: false },
+          featured: { home: false, weddings: false, creative: false, creativeStrip: false },
+          hidden: false,
         });
         row.setProgress(100);
         row.done("Uploaded");
@@ -520,13 +617,11 @@
   }
 
   async function loadManager() {
-    manifest = await api("/api/portfolio");
-    if (!manifest.portfolioCover) manifest.portfolioCover = Object.assign({}, DEFAULT_PORTFOLIO_COVER);
+    manifest = normalizeManifest(await api("/api/portfolio"));
     loginView.hidden = true;
     managerView.hidden = false;
     loginHeaderActions.hidden = true;
     managerHeaderActions.hidden = false;
-    logoutBtn.hidden = false;
     markSaved();
     renderCoverBar();
     renderFilters();
@@ -575,6 +670,12 @@
     } catch (err) {
       showMsg(loginMsg, err.message, true);
     }
+  }
+
+  function isFileDrag(event) {
+    const types = event.dataTransfer && event.dataTransfer.types;
+    if (!types) return false;
+    return Array.prototype.indexOf.call(types, "Files") !== -1;
   }
 
   document.getElementById("requestCodeBtn").addEventListener("click", async function () {
@@ -650,26 +751,189 @@
     renderFilters();
     updateSaveButton();
   });
+  selectModeBtn.addEventListener("click", function () {
+    setSelectMode(!selectMode);
+  });
 
-  dropzone.addEventListener("click", function () { fileInput.click(); });
   fileInput.addEventListener("change", function () {
     handleFiles(fileInput.files);
     fileInput.value = "";
   });
+
+  drawerCloseBtn.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  drawerCaption.addEventListener("input", function () {
+    const photo = photoById(editingId);
+    if (!photo) return;
+    applyCaption(photo, drawerCaption.value);
+    renderGrid();
+    updateSaveButton();
+  });
+  drawerCategory.addEventListener("change", function () {
+    const photo = photoById(editingId);
+    if (!photo) return;
+    photo.category = drawerCategory.value;
+    renderFilters();
+    renderGrid();
+    updateSaveButton();
+  });
+  drawerVisibility.addEventListener("click", function (e) {
+    const btn = e.target.closest("button[data-hidden]");
+    const photo = photoById(editingId);
+    if (!btn || !photo) return;
+    photo.hidden = btn.getAttribute("data-hidden") === "true";
+    fillDrawer(photo);
+    renderFilters();
+    renderGrid();
+    updateSaveButton();
+  });
+  [["placeHome", "home"], ["placeWeddings", "weddings"], ["placeCreative", "creative"], ["placeCreativeStrip", "creativeStrip"]].forEach(function (pair) {
+    document.getElementById(pair[0]).addEventListener("change", function () {
+      const photo = photoById(editingId);
+      if (!photo) return;
+      photo.featured = featuredOf(photo);
+      photo.featured[pair[1]] = document.getElementById(pair[0]).checked;
+      renderFilters();
+      renderGrid();
+      updateSaveButton();
+    });
+  });
+  drawerCoverBtn.addEventListener("click", function () {
+    const photo = photoById(editingId);
+    if (!photo) return;
+    setPortfolioCover({
+      src: photo.src,
+      alt: photo.alt || photo.title || DEFAULT_PORTFOLIO_COVER.alt,
+      r2Key: photo.r2Key || "",
+    });
+  });
+  drawerMoveEarlier.addEventListener("click", function () {
+    if (editingId) movePhoto(editingId, -1);
+  });
+  drawerMoveLater.addEventListener("click", function () {
+    if (editingId) movePhoto(editingId, 1);
+  });
+  drawerDeleteBtn.addEventListener("click", async function () {
+    const photo = photoById(editingId);
+    if (!photo) return;
+    if (!window.confirm("Delete this photograph from the live site?")) return;
+    try {
+      await deletePhotoById(photo.id);
+      closeDrawer();
+      markSaved();
+      renderCoverBar();
+      renderFilters();
+      renderGrid();
+      showToast("Photograph deleted");
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  document.getElementById("bulkDoneBtn").addEventListener("click", function () {
+    setSelectMode(false);
+  });
+  document.getElementById("bulkCategoryBtn").addEventListener("click", function () {
+    if (!selectedPhotos().length) {
+      showToast("Select photographs first");
+      return;
+    }
+    openChoice("Change Category", (manifest.categories || []).map(function (category) {
+      return { value: category, label: labelFor(category) };
+    }), function (category) {
+      selectedPhotos().forEach(function (photo) { photo.category = category; });
+      renderFilters();
+      renderGrid();
+      updateBulkBar();
+      updateSaveButton();
+    });
+  });
+  document.getElementById("bulkPlacementBtn").addEventListener("click", function () {
+    if (!selectedPhotos().length) {
+      showToast("Select photographs first");
+      return;
+    }
+    const choices = [];
+    PLACE_KEYS.forEach(function (pair) {
+      choices.push({ value: pair[0] + ":on", label: "Add " + pair[1] });
+      choices.push({ value: pair[0] + ":off", label: "Remove " + pair[1] });
+    });
+    openChoice("Add/Remove Placement", choices, function (value) {
+      const parts = String(value).split(":");
+      selectedPhotos().forEach(function (photo) {
+        photo.featured = featuredOf(photo);
+        photo.featured[parts[0]] = parts[1] === "on";
+      });
+      renderFilters();
+      renderGrid();
+      updateBulkBar();
+      updateSaveButton();
+    });
+  });
+  document.getElementById("bulkHideBtn").addEventListener("click", function () {
+    const photos = selectedPhotos();
+    if (!photos.length) {
+      showToast("Select photographs first");
+      return;
+    }
+    const hide = photos.some(function (photo) { return !photo.hidden; });
+    photos.forEach(function (photo) { photo.hidden = hide; });
+    renderFilters();
+    renderGrid();
+    updateBulkBar();
+    updateSaveButton();
+  });
+  document.getElementById("bulkDeleteBtn").addEventListener("click", async function () {
+    const photos = selectedPhotos();
+    if (!photos.length) {
+      showToast("Select photographs first");
+      return;
+    }
+    if (!window.confirm("Delete " + photos.length + " photograph" + (photos.length === 1 ? "" : "s") + " from the live site?")) return;
+    try {
+      for (const photo of photos) {
+        await deletePhotoById(photo.id);
+        delete selectedIds[photo.id];
+      }
+      markSaved();
+      renderCoverBar();
+      renderFilters();
+      renderGrid();
+      updateBulkBar();
+      showToast("Photographs deleted");
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+  document.getElementById("choiceCancelBtn").addEventListener("click", closeChoice);
+  sheetBackdrop.addEventListener("click", closeChoice);
+
   ["dragenter", "dragover"].forEach(function (eventName) {
-    dropzone.addEventListener(eventName, function (e) {
+    document.addEventListener(eventName, function (e) {
+      if (!isFileDrag(e) || managerView.hidden) return;
       e.preventDefault();
-      dropzone.classList.add("dragover");
+      if (eventName === "dragenter") dragDepth += 1;
+      dropOverlay.hidden = false;
     });
   });
-  ["dragleave", "drop"].forEach(function (eventName) {
-    dropzone.addEventListener(eventName, function (e) {
-      e.preventDefault();
-      dropzone.classList.remove("dragover");
-    });
+  document.addEventListener("dragleave", function (e) {
+    if (!isFileDrag(e) || managerView.hidden) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) dropOverlay.hidden = true;
   });
-  dropzone.addEventListener("drop", function (e) {
+  document.addEventListener("drop", function (e) {
+    if (!isFileDrag(e) || managerView.hidden) return;
+    e.preventDefault();
+    dragDepth = 0;
+    dropOverlay.hidden = true;
     handleFiles(e.dataTransfer.files);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!choiceSheet.hidden) closeChoice();
+    else if (!editDrawer.hidden) closeDrawer();
+    else if (selectMode) setSelectMode(false);
   });
 
   window.addEventListener("beforeunload", function (e) {

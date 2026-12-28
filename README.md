@@ -30,7 +30,7 @@ The site keeps the original pictorialalchemy.com dark theme, typography, spacing
 
 The live site reads `GET /api/portfolio`. That endpoint returns `manifest.json` from the `MEDIA_BUCKET` R2 bucket. If the manifest does not exist yet, the API returns the built-in 46-photo seed.
 
-Homepage, Wedding, and Creative carousels use photographs marked for those carousels. `/portfolio` uses the full ordered list and category filters. The framed banner at the top of `/portfolio` and the homepage Portfolio category card read `manifest.portfolioCover`, and fall back to `/assets/images/portfolio/portfolio-cover.webp` when an older manifest does not include a cover yet.
+Homepage, Wedding, and Creative carousels use published photographs marked for those carousels. Hidden photographs stay in `manifest.json` for `/admin` and are omitted from public views. The Creative page 3-box strip uses photographs marked `creativeStrip` when at least three published photos have that placement; otherwise it falls back to published Creative photographs. `/portfolio` uses the published ordered list and category filters. The framed banner at the top of `/portfolio` and the homepage Portfolio category card read `manifest.portfolioCover`, and fall back to `/assets/images/portfolio/portfolio-cover.webp` when an older manifest does not include a cover yet.
 
 If `/api/portfolio` is unavailable, the pages keep their static photographs and `public/assets/js/portfolio-data.js`.
 
@@ -40,8 +40,8 @@ Alex can manage photographs at `/admin` without editing GitHub or code.
 
 1. Open `/admin`.
 2. Sign in with the 6-digit email code sent to the studio inbox, or with `ADMIN_PASSWORD` if that secret is set.
-3. Upload photographs, drag or use the arrow buttons to reorder, tap a category badge to switch Creative and Weddings, toggle Home / Weddings / Creative / Cover pills, set the Portfolio Cover, edit title and alt text, or delete a photo. Filter pills show All, Creative, Weddings, and Home Slideshow with counts. The compact Portfolio Cover bar can upload a new banner or reset to the default outdoor portrait.
-4. Tap **Save Changes** to write the library to R2. Saved photographs appear on the live site immediately. Delete still publishes at once after confirmation.
+3. Browse the gallery grid, tap a photograph to edit its caption, category, visibility, and placements (including Home Slideshow, Weddings Slideshow, Creative Hero Slideshow, and Creative 3-Box Strip), set the Portfolio Cover, hide a draft, or delete a photo. Filter tabs show All, Creative, Weddings, Home Slideshow, Creative Strip, and Hidden with counts. Use Select for bulk edits, and drag tiles on desktop or Move Earlier / Move Later on a phone to reorder.
+4. Tap **Save** to write the library to R2. Saved photographs appear on the live site immediately. Delete still publishes at once after confirmation.
 
 `/admin` is disallowed in `robots.txt` and is not listed in the sitemap.
 

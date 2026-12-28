@@ -18,29 +18,26 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/admin.css?v=2027" />
+  <link rel="stylesheet" href="/assets/css/admin.css?v=2027-2" />
 </head>
 <body>
   <header class="admin-top" id="adminTop">
     <div class="admin-brand-wrap">
-      <img class="admin-mark" src="/admin/apple-touch-icon.png" alt="" width="36" height="36" />
-      <div class="admin-brand-copy">
-        <a class="admin-brand" href="/">Pictorial Alchemy · Studio</a>
-        <span class="admin-kicker">Photo Manager</span>
-      </div>
+      <img class="admin-mark" src="/admin/apple-touch-icon.png" alt="" width="32" height="32" />
+      <a class="admin-brand" href="/">Pictorial Alchemy · Studio</a>
     </div>
-    <button class="ghost-btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light theme">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light theme">
       <span class="theme-icon" aria-hidden="true">☀</span>
       <span class="theme-label">Light</span>
     </button>
-    <button class="ghost-btn logout-btn" id="logoutBtn" type="button" hidden>Sign out</button>
     <div class="admin-top-actions" id="loginHeaderActions">
-      <a class="ghost-link" href="/" target="_blank" rel="noopener">View Site ↗</a>
+      <a class="quiet-link" href="/" target="_blank" rel="noopener">View Site</a>
     </div>
     <div class="admin-top-actions" id="managerHeaderActions" hidden>
       <button class="gold-btn" id="addPhotosBtn" type="button">+ Add Photos</button>
-      <button class="save-btn" id="saveBtn" type="button" disabled>Save Changes</button>
-      <a class="ghost-link" href="/" target="_blank" rel="noopener">View Site ↗</a>
+      <button class="save-btn" id="saveBtn" type="button" disabled>Save</button>
+      <a class="quiet-link" href="/" target="_blank" rel="noopener">View Site</a>
+      <button class="quiet-link logout-btn" id="logoutBtn" type="button">Sign Out</button>
     </div>
   </header>
 
@@ -72,37 +69,114 @@
     </section>
 
     <section id="managerView" hidden>
-      <div class="cover-bar" id="coverBar">
-        <img id="coverPreview" src="/assets/images/portfolio/portfolio-cover.webp" alt="Current portfolio cover" />
-        <div class="cover-bar-copy">
-          <p class="eyebrow">Portfolio Cover</p>
-          <p class="cover-label" id="coverLabel">Banner at the top of /portfolio</p>
+      <div class="utility-bar">
+        <div class="cover-inline" id="coverBar">
+          <img id="coverPreview" src="/assets/images/portfolio/portfolio-cover.webp" alt="Current portfolio cover" />
+          <div class="cover-inline-copy">
+            <p class="cover-kicker">Portfolio Cover</p>
+            <p class="cover-label" id="coverLabel">Banner at the top of /portfolio</p>
+          </div>
+          <div class="cover-inline-actions">
+            <button class="text-btn" id="uploadCoverBtn" type="button">Change</button>
+            <button class="text-btn" id="resetCoverBtn" type="button">Reset</button>
+          </div>
+          <input id="coverFileInput" type="file" accept="image/*" hidden />
         </div>
-        <div class="cover-bar-actions">
-          <button class="ghost-btn" id="uploadCoverBtn" type="button">Upload Cover</button>
-          <button class="ghost-btn" id="resetCoverBtn" type="button">Reset</button>
+
+        <div class="toolbar">
+          <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Photo filters"></div>
+          <div class="toolbar-actions">
+            <button class="text-btn" id="addCategoryBtn" type="button">+ Category</button>
+            <button class="text-btn select-btn" id="selectModeBtn" type="button" aria-pressed="false">Select</button>
+          </div>
         </div>
-        <input id="coverFileInput" type="file" accept="image/*" hidden />
       </div>
 
-      <div class="dropzone" id="dropzone" tabindex="0">
-        <input id="fileInput" type="file" accept="image/*" multiple hidden />
-        <p class="drop-title">Drop photographs here</p>
-        <p class="drop-copy">or tap + Add Photos. Images convert to fast WebP.</p>
-      </div>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden />
       <div class="upload-list" id="uploadList" hidden></div>
-
-      <div class="toolbar">
-        <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Photo filters"></div>
-        <button class="text-btn" id="addCategoryBtn" type="button">+ Category</button>
-      </div>
 
       <div class="photo-grid" id="photoGrid"></div>
       <p class="empty-state" id="emptyState" hidden>No photographs in this view yet.</p>
     </section>
   </main>
 
+  <div class="drop-overlay" id="dropOverlay" hidden>
+    <p>Drop photographs to add them</p>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="edit-drawer" id="editDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-handle" aria-hidden="true"></div>
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Edit photograph</h2>
+      <button class="quiet-link" id="drawerCloseBtn" type="button">Close</button>
+    </div>
+    <div class="drawer-preview">
+      <img id="drawerImage" alt="" />
+    </div>
+    <label class="drawer-label" for="drawerCaption">Caption</label>
+    <input id="drawerCaption" type="text" maxlength="120" />
+
+    <label class="drawer-label" for="drawerCategory">Category</label>
+    <select id="drawerCategory"></select>
+
+    <div class="drawer-block">
+      <p class="drawer-label">Visibility</p>
+      <div class="segmented" id="drawerVisibility" role="group" aria-label="Visibility">
+        <button type="button" data-hidden="false">Published</button>
+        <button type="button" data-hidden="true">Hidden (Draft)</button>
+      </div>
+    </div>
+
+    <div class="drawer-block">
+      <p class="drawer-label">Placements</p>
+      <label class="switch-row">
+        <span>Home Slideshow</span>
+        <input id="placeHome" type="checkbox" />
+      </label>
+      <label class="switch-row">
+        <span>Weddings Slideshow</span>
+        <input id="placeWeddings" type="checkbox" />
+      </label>
+      <label class="switch-row">
+        <span>Creative Hero Slideshow</span>
+        <input id="placeCreative" type="checkbox" />
+      </label>
+      <label class="switch-row">
+        <span>Creative 3-Box Strip</span>
+        <input id="placeCreativeStrip" type="checkbox" />
+      </label>
+    </div>
+
+    <button class="drawer-action" id="drawerCoverBtn" type="button">Set as Portfolio Cover</button>
+
+    <div class="drawer-reorder">
+      <button class="drawer-action" id="drawerMoveEarlier" type="button">Move Earlier</button>
+      <button class="drawer-action" id="drawerMoveLater" type="button">Move Later</button>
+    </div>
+
+    <button class="drawer-danger" id="drawerDeleteBtn" type="button">Delete Photo</button>
+  </aside>
+
+  <div class="bulk-bar" id="bulkBar" hidden>
+    <p class="bulk-count" id="bulkCount">0 selected</p>
+    <div class="bulk-actions">
+      <button class="bulk-btn" id="bulkCategoryBtn" type="button">Change Category</button>
+      <button class="bulk-btn" id="bulkPlacementBtn" type="button">Add/Remove Placement</button>
+      <button class="bulk-btn" id="bulkHideBtn" type="button">Hide / Publish</button>
+      <button class="bulk-btn bulk-danger" id="bulkDeleteBtn" type="button">Delete Selected</button>
+      <button class="bulk-btn bulk-done" id="bulkDoneBtn" type="button">Done</button>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <div class="choice-sheet" id="choiceSheet" hidden role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+    <h2 id="choiceTitle">Choose</h2>
+    <div class="choice-list" id="choiceList"></div>
+    <button class="drawer-action" id="choiceCancelBtn" type="button">Cancel</button>
+  </div>
+
   <div class="toast" id="toast" hidden></div>
-  <script src="/assets/js/admin.js?v=2027"></script>
+  <script src="/assets/js/admin.js?v=2027-2"></script>
 </body>
 </html>
