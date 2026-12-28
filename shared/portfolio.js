@@ -165,7 +165,9 @@ function validatePhoto(photo, categories) {
         home: Boolean(featured.home),
         weddings: Boolean(featured.weddings),
         creative: Boolean(featured.creative),
+        creativeStrip: Boolean(featured.creativeStrip),
       },
+      hidden: Boolean(photo.hidden),
     },
   };
 }
