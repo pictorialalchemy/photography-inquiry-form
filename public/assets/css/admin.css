@@ -400,7 +400,17 @@ input:focus, select:focus, textarea:focus {
   #managerHeaderActions {
     width: 100%;
     justify-content: flex-start;
+    flex-wrap: nowrap;
   }
+  #managerHeaderActions .gold-btn,
+  #managerHeaderActions .save-btn,
+  #managerHeaderActions .ghost-btn,
+  #managerHeaderActions .ghost-link {
+    padding: 8px 8px;
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+  }
+  .logout-btn { margin-left: auto; }
   .cover-bar { grid-template-columns: 64px 1fr; }
   .cover-bar-actions { grid-column: 1 / -1; }
   .gold-btn, .save-btn, .ghost-btn, .ghost-link { padding: 9px 10px; font-size: 10px; }
@@ -408,5 +418,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 @media (max-width: 420px) {
-  .filter-tabs button { padding: 7px 8px; letter-spacing: 0.8px; }
+  .filter-tabs { gap: 6px; }
+  .filter-tabs button { padding: 7px 7px; letter-spacing: 0.6px; font-size: 9px; }
+  .drop-title { font-size: 20px; }
 }
