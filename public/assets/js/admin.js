@@ -123,9 +123,10 @@
   }
 
   function unsavedCount() {
-    if (!savedSnapshot) return 0;
-    const saved = JSON.parse(savedSnapshot);
     let count = 0;
+    if (window.PA_EDITOR && window.PA_EDITOR.isDirty && window.PA_EDITOR.isDirty()) count += 1;
+    if (!savedSnapshot) return count;
+    const saved = JSON.parse(savedSnapshot);
     if (JSON.stringify(saved.portfolioCover || {}) !== JSON.stringify(manifest.portfolioCover || {})) count += 1;
     if (JSON.stringify(saved.categories || []) !== JSON.stringify(manifest.categories || [])) count += 1;
     const savedPhotos = saved.photos || [];
@@ -484,21 +485,29 @@
     manifest = normalizeManifest(result.manifest);
   }
 
+  function photosDirty() {
+    if (!savedSnapshot) return false;
+    return snapshotOf(manifest) !== savedSnapshot;
+  }
+
   async function saveManifest() {
     if (saving) return;
     saving = true;
     updateSaveButton();
     try {
-      manifest = normalizeManifest(await api("/api/admin/manifest", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(manifest),
-      }));
-      markSaved();
-      renderCoverBar();
-      renderFilters();
-      renderGrid();
-      if (editingId) fillDrawer(photoById(editingId));
+      if (photosDirty()) {
+        manifest = normalizeManifest(await api("/api/admin/manifest", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(manifest),
+        }));
+        markSaved();
+        renderCoverBar();
+        renderFilters();
+        renderGrid();
+        if (editingId) fillDrawer(photoById(editingId));
+      }
+      if (window.PA_EDITOR && window.PA_EDITOR.save) await window.PA_EDITOR.save();
       showToast("Saved and live");
     } catch (err) {
       showToast(err.message);
@@ -626,6 +635,7 @@
     renderCoverBar();
     renderFilters();
     renderGrid();
+    if (window.PA_EDITOR && window.PA_EDITOR.load) await window.PA_EDITOR.load();
   }
 
   async function uploadCoverFile(file) {
@@ -660,10 +670,10 @@
       if (loginLede) {
         if (auth.methods.emailCode && auth.methods.password) {
           loginLede.textContent = "Sign in with a 6-digit email code or the studio password.";
-        } else if (auth.methods.emailCode) {
-          loginLede.textContent = "Sign in with a 6-digit email code to upload, arrange, and publish photographs.";
+        } else         if (auth.methods.emailCode) {
+          loginLede.textContent = "Sign in with a 6-digit email code to edit photographs, pages, and studio details.";
         } else if (auth.methods.password) {
-          loginLede.textContent = "Sign in with the studio password to upload, arrange, and publish photographs.";
+          loginLede.textContent = "Sign in with the studio password to edit photographs, pages, and studio details.";
         }
       }
       if (auth.authenticated) await loadManager();
@@ -948,6 +958,13 @@
       applyTheme(currentTheme() === "light" ? "dark" : "light");
     });
   }
+
+  window.PA_ADMIN = {
+    photos: function () { return manifest.photos || []; },
+    refreshSave: updateSaveButton,
+    toast: showToast,
+    choose: openChoice,
+  };
 
   boot();
 })();

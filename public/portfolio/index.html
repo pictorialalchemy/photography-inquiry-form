@@ -38,7 +38,7 @@
   <meta name="twitter:title" content="Portfolio | Wedding, Portrait &amp; Creative Photography in McAllen, TX" />
   <meta name="twitter:description" content="A native gallery of Pictorial Alchemy weddings, portraits, and creative sessions across South Texas." />
   <meta name="twitter:image" content="https://pictorialalchemy.com/assets/images/portfolio/portfolio-cover.webp" />
-  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=2027-3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -103,11 +103,11 @@
       <div class="cover-border"></div>
       <div class="cover-inner-border"></div>
       <div class="cover-content">
-        <div class="ornament">South Texas and Beyond</div>
-        <h1>Portfolio</h1>
+        <div class="ornament" data-field="heroLabel">South Texas and Beyond</div>
+        <h1 data-field="heroTitle">Portfolio</h1>
         <div class="cover-divider"></div>
-        <p class="cover-sub">Creative sessions and wedding stories photographed with a warm, cinematic eye.</p>
-        <div class="cover-tag">Weddings · Portraits · Creative</div>
+        <p class="cover-sub" data-field="heroSub">Creative sessions and wedding stories photographed with a warm, cinematic eye.</p>
+        <div class="cover-tag" data-field="heroTag">Weddings · Portraits · Creative</div>
       </div>
       <div class="cover-footer">
         <p>Pictorial Alchemy &nbsp;&nbsp; McAllen, Texas</p>
@@ -121,7 +121,7 @@
         <button class="filter-btn" type="button" data-filter="weddings" aria-pressed="false">Weddings</button>
       </div>
       <div class="portfolio-grid" id="portfolioGrid"></div>
-      <p style="margin-top:28px;"><a class="outline-link" href="/inquire">Inquire about a session</a></p>
+      <p style="margin-top:28px;"><a class="outline-link" href="/inquire" data-field="inquireCta">Inquire about a session</a></p>
     </section>
   </main>
 
@@ -134,7 +134,7 @@
   </div>
 
   <footer>
-    <div class="footer-copy">Pictorial Alchemy · South Texas and Beyond</div>
+    <div class="footer-copy" data-site="footerLine">Pictorial Alchemy · South Texas and Beyond</div>
     <div class="footer-links">
       <a href="/">Home</a>
       <a href="/portfolio">Portfolio</a>
@@ -191,8 +191,9 @@
   </div>
 
   <script src="/assets/js/portfolio-data.js"></script>
-  <script src="/assets/js/hydrate.js?v=2027-2"></script>
-  <script src="/assets/js/portfolio.js?v=2027-2"></script>
-  <script src="/assets/js/site.js?v=2027-2"></script>
+  <script src="/assets/js/hydrate.js?v=2027-3"></script>
+  <script src="/assets/js/content.js?v=2027-3"></script>
+  <script src="/assets/js/portfolio.js?v=2027-3"></script>
+  <script src="/assets/js/site.js?v=2027-3"></script>
 </body>
 </html>

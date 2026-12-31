@@ -1,4 +1,10 @@
 import { handleAuthGet, handleAuthPost } from "./admin-auth.js";
+import {
+  handleAdminContentGet,
+  handleAdminContentPost,
+  handleAdminContentPut,
+  handlePublicContent,
+} from "./admin-content.js";
 import { handleManifestPut, handlePhotoDelete, handleUpload } from "./admin-media.js";
 import { handleInquiry, inquiryOptionsResponse } from "./inquiry.js";
 import { json, methodNotAllowed } from "./http.js";
@@ -21,6 +27,11 @@ export async function handleApi(request, env, ctx) {
     if (request.method !== "GET") return methodNotAllowed("GET");
     const { manifest } = await readManifest(env);
     return json(manifest);
+  }
+
+  if (path === "/api/content") {
+    if (request.method !== "GET") return methodNotAllowed("GET");
+    return handlePublicContent(env);
   }
 
   if (path.startsWith("/api/media/")) {
@@ -51,6 +62,13 @@ export async function handleApi(request, env, ctx) {
   if (path === "/api/admin/photo") {
     if (request.method !== "DELETE") return methodNotAllowed("DELETE");
     return handlePhotoDelete(request, env);
+  }
+
+  if (path === "/api/admin/content") {
+    if (request.method === "GET") return handleAdminContentGet(request, env);
+    if (request.method === "PUT") return handleAdminContentPut(request, env);
+    if (request.method === "POST") return handleAdminContentPost(request, env);
+    return methodNotAllowed("GET, PUT, POST");
   }
 
   return null;

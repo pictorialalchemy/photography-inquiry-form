@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Photo Manager | Pictorial Alchemy</title>
+  <title>Studio | Pictorial Alchemy</title>
   <link rel="icon" href="/admin/favicon.ico?v=pa2" sizes="any" />
   <link rel="icon" href="/admin/favicon-32x32.png?v=pa2" type="image/png" sizes="32x32" />
   <link rel="icon" href="/admin/favicon-512.png?v=pa2" type="image/png" sizes="512x512" />
@@ -18,7 +18,7 @@
       document.documentElement.setAttribute("data-theme", theme);
     })();
   </script>
-  <link rel="stylesheet" href="/assets/css/admin.css?v=2027-2" />
+  <link rel="stylesheet" href="/assets/css/admin.css?v=2027-3" />
 </head>
 <body>
   <header class="admin-top" id="adminTop">
@@ -35,19 +35,29 @@
     </div>
     <div class="admin-top-actions" id="managerHeaderActions" hidden>
       <button class="gold-btn" id="addPhotosBtn" type="button">+ Add Photos</button>
+      <button class="quiet-link" id="previewBtn" type="button" hidden>Preview</button>
+      <button class="quiet-link" id="historyBtn" type="button" hidden>History</button>
       <button class="save-btn" id="saveBtn" type="button" disabled>Save</button>
       <a class="quiet-link" href="/" target="_blank" rel="noopener">View Site</a>
       <button class="quiet-link logout-btn" id="logoutBtn" type="button">Sign Out</button>
     </div>
   </header>
 
+  <nav class="studio-nav" id="studioNav" hidden aria-label="Studio sections">
+    <button type="button" data-section="photos" aria-pressed="true">Photos</button>
+    <button type="button" data-section="pages" aria-pressed="false">Pages</button>
+    <button type="button" data-section="pricing" aria-pressed="false">Pricing</button>
+    <button type="button" data-section="contact" aria-pressed="false">Contact</button>
+    <button type="button" data-section="seo" aria-pressed="false">SEO</button>
+  </nav>
+
   <main class="admin-main">
     <section class="login-stage" id="loginView">
       <div class="login-card">
         <img class="login-mark" src="/admin/apple-touch-icon.png" alt="Pictorial Alchemy studio emblem" width="72" height="72" />
         <p class="eyebrow">Private studio tools</p>
-        <h1>Photo Manager</h1>
-        <p class="lede" id="loginLede">Sign in to upload, arrange, and publish photographs.</p>
+        <h1>Studio</h1>
+        <p class="lede" id="loginLede">Sign in to edit photographs, pages, and studio details.</p>
         <p class="notice" id="loginNotice" hidden></p>
 
         <div id="emailLogin" hidden>
@@ -97,6 +107,10 @@
 
       <div class="photo-grid" id="photoGrid"></div>
       <p class="empty-state" id="emptyState" hidden>No photographs in this view yet.</p>
+    </section>
+
+    <section id="editorView" class="editor-view" hidden>
+      <div id="editorRoot"></div>
     </section>
   </main>
 
@@ -176,7 +190,19 @@
     <button class="drawer-action" id="choiceCancelBtn" type="button">Cancel</button>
   </div>
 
+  <div class="drawer-backdrop" id="pickerBackdrop" hidden></div>
+  <aside class="edit-drawer photo-picker" id="photoPicker" hidden role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="drawer-handle" aria-hidden="true"></div>
+    <div class="drawer-head">
+      <h2 id="pickerTitle">Choose a photograph</h2>
+      <button class="quiet-link" id="pickerCloseBtn" type="button">Close</button>
+    </div>
+    <div class="picker-grid" id="pickerGrid"></div>
+    <button class="drawer-action" id="pickerClearBtn" type="button">Use the slideshow instead</button>
+  </aside>
+
   <div class="toast" id="toast" hidden></div>
-  <script src="/assets/js/admin.js?v=2027-2"></script>
+  <script src="/assets/js/admin.js?v=2027-3"></script>
+  <script src="/assets/js/admin-editor.js?v=2027-3"></script>
 </body>
 </html>

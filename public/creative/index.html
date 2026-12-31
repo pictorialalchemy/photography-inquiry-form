@@ -38,7 +38,7 @@
   <meta name="twitter:title" content="Creative Photography, Portraits &amp; Video | McAllen &amp; South Texas" />
   <meta name="twitter:description" content="Portraits, creative concepts, brand visuals, and video from Pictorial Alchemy in McAllen and South Texas." />
   <meta name="twitter:image" content="https://pictorialalchemy.com/assets/images/portfolio/creative/creative24.webp" />
-  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=2027-3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -97,16 +97,16 @@
       <div class="cover-border"></div>
       <div class="cover-inner-border"></div>
       <div class="cover-content">
-        <div class="ornament">South Texas and Beyond</div>
-        <h1>Creative work <em>beyond</em><br /><em>the wedding day</em></h1>
+        <div class="ornament" data-field="heroLabel">South Texas and Beyond</div>
+        <h1 data-field="heroTitle">Creative work <em>beyond</em><br /><em>the wedding day</em></h1>
         <div class="cover-divider"></div>
-        <p class="cover-sub">Portraits, creative concepts, brand and commercial visuals, and video, made with the same cinematic eye used for Pictorial Alchemy wedding stories.</p>
-        <div class="cover-tag">Portraits · Concepts · Video</div>
+        <p class="cover-sub" data-field="heroSub">Portraits, creative concepts, brand and commercial visuals, and video, made with the same cinematic eye used for Pictorial Alchemy wedding stories.</p>
+        <div class="cover-tag" data-field="heroTag">Portraits · Concepts · Video</div>
       </div>
     </section>
 
     <section class="gallery" data-hero-slideshow data-carousel="creative" aria-roledescription="carousel" aria-label="Creative photographs">
-      <div class="gallery-label">A Glimpse of the Work</div>
+      <div class="gallery-label" data-field="galleryLabel">A Glimpse of the Work</div>
       <div class="carousel-track-wrap hero-media">
         <img class="hero-slide is-active" src="/assets/images/portfolio/creative/creative24.webp" alt="Woman with blonde hair seated before a neon guitar sign in a dim studio" />
         <img class="hero-slide" src="/assets/images/portfolio/creative/creative22.webp" alt="Ballet dancer in a white tutu posing in a sunlit studio" />
@@ -122,30 +122,30 @@
     <section class="inner-page">
       <div class="page-header">
         <span class="page-brand">Pictorial Alchemy</span>
-        <span class="page-section-label">Range</span>
+        <span class="page-section-label" data-field="rangeLabel">Range</span>
       </div>
       <div class="range-grid">
-        <article class="range-card">
-          <h3>Portraits</h3>
-          <p>Personal, editorial, and milestone portraits built around the person in front of the lens.</p>
+        <article class="range-card" data-range-card>
+          <h3 data-range-title>Portraits</h3>
+          <p data-range-text>Personal, editorial, and milestone portraits built around the person in front of the lens.</p>
         </article>
-        <article class="range-card">
-          <h3>Creative concepts</h3>
-          <p>Styled sessions and visual ideas shaped around mood, wardrobe, location, and story.</p>
+        <article class="range-card" data-range-card>
+          <h3 data-range-title>Creative concepts</h3>
+          <p data-range-text>Styled sessions and visual ideas shaped around mood, wardrobe, location, and story.</p>
         </article>
-        <article class="range-card">
-          <h3>Brand &amp; commercial</h3>
-          <p>Clean, considered imagery for people, products, and businesses that want photographs with a point of view.</p>
+        <article class="range-card" data-range-card>
+          <h3 data-range-title>Brand &amp; commercial</h3>
+          <p data-range-text>Clean, considered imagery for people, products, and businesses that want photographs with a point of view.</p>
         </article>
-        <article class="range-card">
-          <h3>Video</h3>
-          <p>Short videos and event coverage that keep the feeling of the room, the voice, and the movement.</p>
+        <article class="range-card" data-range-card>
+          <h3 data-range-title>Video</h3>
+          <p data-range-text>Short videos and event coverage that keep the feeling of the room, the voice, and the movement.</p>
         </article>
       </div>
     </section>
 
     <section class="category-showcase">
-      <p class="category-label">Portraits, concepts, and live moments</p>
+      <p class="category-label" data-field="stripLabel">Portraits, concepts, and live moments</p>
       <div class="category-grid">
         <a class="category-card" href="/portfolio?filter=creative" data-creative-fade>
           <img class="category-card-img is-active" src="/assets/images/portfolio/creative/creative24.webp" alt="Woman with blonde hair seated before a neon guitar sign in a dim studio" />
@@ -160,12 +160,12 @@
           <img class="category-card-img" alt="" aria-hidden="true" />
         </a>
       </div>
-      <p style="margin-top:28px;"><a class="outline-link" href="/portfolio?filter=creative">Open the Creative portfolio</a></p>
+      <p style="margin-top:28px;"><a class="outline-link" href="/portfolio?filter=creative" data-field="stripCta">Open the Creative portfolio</a></p>
     </section>
   </main>
 
   <footer>
-    <div class="footer-copy">Pictorial Alchemy · South Texas and Beyond</div>
+    <div class="footer-copy" data-site="footerLine">Pictorial Alchemy · South Texas and Beyond</div>
     <div class="footer-links">
       <a href="/">Home</a>
       <a href="/creative">Creative</a>
@@ -223,7 +223,8 @@
   </div>
 
   <script src="/assets/js/portfolio-data.js"></script>
-  <script src="/assets/js/hydrate.js?v=2027-2"></script>
-  <script src="/assets/js/site.js?v=2027-2"></script>
+  <script src="/assets/js/hydrate.js?v=2027-3"></script>
+  <script src="/assets/js/content.js?v=2027-3"></script>
+  <script src="/assets/js/site.js?v=2027-3"></script>
 </body>
 </html>
