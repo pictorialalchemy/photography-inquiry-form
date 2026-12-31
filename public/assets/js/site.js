@@ -92,8 +92,16 @@
     document.querySelectorAll("[data-hero-slideshow]").forEach(setupHeroSlideshow);
     setupCreativeCardFade();
   };
+  const waits = [];
   if (window.PA_PORTFOLIO_READY && typeof window.PA_PORTFOLIO_READY.then === "function") {
-    window.PA_PORTFOLIO_READY.then(startSlideshows, startSlideshows);
+    waits.push(window.PA_PORTFOLIO_READY);
+  }
+  if (window.PA_CONTENT_READY && typeof window.PA_CONTENT_READY.then === "function") {
+    waits.push(window.PA_CONTENT_READY);
+  }
+  if (waits.length) {
+    Promise.all(waits.map(function (item) { return Promise.resolve(item).catch(function () { return null; }); }))
+      .then(startSlideshows, startSlideshows);
   } else {
     startSlideshows();
   }

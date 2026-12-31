@@ -403,6 +403,10 @@ nav,
   align-items: baseline;
 }
 
+.contact-row[hidden] {
+  display: none;
+}
+
 .contact-label {
   font-size: 10px;
   letter-spacing: 4px;

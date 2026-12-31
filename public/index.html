@@ -38,7 +38,7 @@
   <meta name="twitter:title" content="McAllen Photographer, Video &amp; Creative Work | Pictorial Alchemy" />
   <meta name="twitter:description" content="Photography, video, and creative projects in McAllen, the Rio Grande Valley, and South Texas." />
   <meta name="twitter:image" content="https://pictorialalchemy.com/assets/images/portfolio/creative/creative24.webp" />
-  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=2027-4" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -94,33 +94,33 @@
 
   <main id="main">
     <section class="hero">
-      <div class="hero-label">South Texas and Beyond</div>
-      <h1 class="hero-title">Photography <em>and</em> Video<br />for Real Moments</h1>
-      <p class="hero-sub">Photography, video, and creative visuals for moments that deserve to be preserved exactly as they felt.</p>
-      <div class="hero-tag">Weddings · Portraits · Creative Work</div>
+      <div class="hero-label" data-field="heroLabel">South Texas and Beyond</div>
+      <h1 class="hero-title" data-field="heroTitle">Photography <em>and</em> Video<br />for Real Moments</h1>
+      <p class="hero-sub" data-field="heroSub">Photography, video, and creative visuals for moments that deserve to be preserved exactly as they felt.</p>
+      <div class="hero-tag" data-field="heroTag">Weddings · Portraits · Creative Work</div>
     </section>
 
     <section class="portals">
       <a class="portal-card" href="/weddings">
         <div class="portal-card-copy">
-          <div class="portal-label">Wedding Stories</div>
-          <div class="portal-title">Wedding Photography and Video</div>
-          <p class="portal-text">Cinematic storytelling for your wedding day from quiet getting ready moments to the last song on the floor.</p>
-          <span class="portal-link">View wedding collections</span>
+          <div class="portal-label" data-field="weddingPortalLabel">Wedding Stories</div>
+          <div class="portal-title" data-field="weddingPortalTitle">Wedding Photography and Video</div>
+          <p class="portal-text" data-field="weddingPortalText">Cinematic storytelling for your wedding day from quiet getting ready moments to the last song on the floor.</p>
+          <span class="portal-link" data-field="weddingPortalCta">View wedding collections</span>
         </div>
       </a>
       <a class="portal-card" href="/creative">
         <div class="portal-card-copy">
-          <div class="portal-label">Portraits and Creative</div>
-          <div class="portal-title">Portraits and Creative Sessions</div>
-          <p class="portal-text">Portraits, events, and creative work built around your energy and vision.</p>
-          <span class="portal-link">See portraits and creative work</span>
+          <div class="portal-label" data-field="creativePortalLabel">Portraits and Creative</div>
+          <div class="portal-title" data-field="creativePortalTitle">Portraits and Creative Sessions</div>
+          <p class="portal-text" data-field="creativePortalText">Portraits, events, and creative work built around your energy and vision.</p>
+          <span class="portal-link" data-field="creativePortalCta">See portraits and creative work</span>
         </div>
       </a>
     </section>
 
     <section class="gallery" data-hero-slideshow data-carousel="home" aria-roledescription="carousel" aria-label="Featured photographs">
-      <div class="gallery-label">A Glimpse of the Work</div>
+      <div class="gallery-label" data-field="galleryLabel">A Glimpse of the Work</div>
       <div class="carousel-track-wrap hero-media">
         <img class="hero-slide is-active" src="/assets/images/portfolio/creative/creative24.webp" alt="Woman with blonde hair seated before a neon guitar sign in a dim studio" />
         <img class="hero-slide" src="/assets/images/portfolio/creative/creative22.webp" alt="Ballet dancer in a white tutu posing in a sunlit studio" />
@@ -138,7 +138,7 @@
     </section>
 
     <section class="category-showcase">
-      <p class="category-label">Explore by Moment</p>
+      <p class="category-label" data-field="categoryLabel">Explore by Moment</p>
       <div class="category-grid">
         <a class="category-card" href="/weddings" data-category-card="weddings">
           <img src="/assets/images/portfolio/wedding/wedding11.webp" alt="Bride holding a white rose bouquet with her wedding ring visible" loading="lazy" />
@@ -158,29 +158,33 @@
     <section class="contact-section" id="contact">
       <div class="contact-row">
         <div class="contact-label">Location</div>
-        <div class="contact-value">McAllen / Rio Grande Valley · South Texas and Beyond</div>
+        <div class="contact-value" data-site="locationHome">McAllen / Rio Grande Valley · South Texas and Beyond</div>
       </div>
       <div class="contact-row">
         <div class="contact-label">Phone</div>
-        <div class="contact-value"><a href="tel:+19565346057">(956) 534-6057</a></div>
+        <div class="contact-value" data-site="phone"><a href="tel:+19565346057">(956) 534-6057</a></div>
+      </div>
+      <div class="contact-row" data-email-row hidden>
+        <div class="contact-label">Email</div>
+        <div class="contact-value" data-site="email"><a href="mailto:"></a></div>
       </div>
       <div class="contact-row">
         <div class="contact-label">Instagram</div>
-        <div class="contact-value"><a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">@pictorial.alchemist</a></div>
+        <div class="contact-value" data-site="instagram"><a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">@pictorial.alchemist</a></div>
       </div>
       <div class="contact-row">
         <div class="contact-label">TikTok</div>
-        <div class="contact-value"><a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">@pictorialalchemist</a></div>
+        <div class="contact-value" data-site="tiktok"><a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">@pictorialalchemist</a></div>
       </div>
       <div class="contact-row">
         <div class="contact-label">Facebook</div>
-        <div class="contact-value"><a href="https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/" target="_blank" rel="noopener">Pictorial Alchemy</a></div>
+        <div class="contact-value" data-site="facebook"><a href="https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/" target="_blank" rel="noopener">Pictorial Alchemy</a></div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div class="footer-copy">Pictorial Alchemy · South Texas and Beyond</div>
+    <div class="footer-copy" data-site="footerLine">Pictorial Alchemy · South Texas and Beyond</div>
     <div class="footer-links">
       <a href="/">Home</a>
       <a href="/weddings">Wedding</a>
@@ -238,7 +242,8 @@
     </div>
   </div>
 
-  <script src="/assets/js/hydrate.js?v=2027-2"></script>
-  <script src="/assets/js/site.js?v=2027-2"></script>
+  <script src="/assets/js/hydrate.js?v=2027-4"></script>
+  <script src="/assets/js/content.js?v=2027-4"></script>
+  <script src="/assets/js/site.js?v=2027-4"></script>
 </body>
 </html>

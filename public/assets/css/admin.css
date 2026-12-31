@@ -249,7 +249,10 @@ label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: 
 
 .login-card input,
 .edit-drawer input,
-.edit-drawer select {
+.edit-drawer select,
+.editor-view input,
+.editor-view textarea,
+.editor-view select {
   width: 100%;
   background: var(--input-bg);
   color: var(--text);
@@ -259,9 +262,195 @@ label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: 
 
 .login-card input:focus,
 .edit-drawer input:focus,
-.edit-drawer select:focus {
+.edit-drawer select:focus,
+.editor-view input:focus,
+.editor-view textarea:focus,
+.editor-view select:focus {
   outline: 1px solid var(--gold);
   border-color: var(--gold);
+}
+
+.studio-nav {
+  display: flex;
+  gap: 18px;
+  padding: 0 18px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-bottom: 0.5px solid var(--gold-line);
+  background: var(--header-bg);
+  position: sticky;
+  top: 57px;
+  z-index: 25;
+}
+
+.studio-nav::-webkit-scrollbar { display: none; }
+
+.studio-nav button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--faint);
+  padding: 14px 0 12px;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.studio-nav button[aria-pressed="true"] {
+  color: var(--text);
+  border-bottom-color: var(--gold);
+}
+
+.editor-view { max-width: 720px; }
+
+.editor-kicker {
+  color: var(--gold);
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.editor-title {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.editor-lede {
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.page-tabs {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  margin-bottom: 22px;
+  scrollbar-width: none;
+}
+
+.page-tabs::-webkit-scrollbar { display: none; }
+
+.page-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: var(--faint);
+  padding: 6px 0 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.page-tabs button[aria-pressed="true"] {
+  color: var(--text);
+  border-bottom-color: var(--gold);
+}
+
+.editor-group {
+  padding: 8px 0 22px;
+  border-bottom: 0.5px solid var(--gold-line);
+  margin-bottom: 18px;
+}
+
+.editor-group h2 {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: 24px;
+  margin-bottom: 14px;
+}
+
+.editor-field { margin-bottom: 16px; }
+
+.editor-field label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.editor-hint {
+  color: var(--faint);
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11px;
+}
+
+.editor-view textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.hero-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 4px;
+}
+
+.hero-pick img,
+.hero-pick .hero-pick-empty {
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  background: var(--preview-bg);
+  flex: 0 0 auto;
+}
+
+.hero-pick-empty {
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-pick-copy { min-width: 0; flex: 1; }
+.hero-pick-copy p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.picker-grid button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.picker-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.history-list { display: grid; gap: 0; margin: 8px 0 16px; }
+
+.history-list button {
+  background: transparent;
+  border: 0;
+  border-bottom: 0.5px solid var(--gold-line);
+  color: var(--text);
+  text-align: left;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.save-state {
+  color: var(--faint);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  margin: 8px 0 18px;
 }
 
 .utility-bar {
@@ -694,14 +883,17 @@ html[data-theme="light"] .hidden-badge {
 
 @media (min-width: 720px) {
   .admin-top { padding: 14px 28px; }
+  .studio-nav { padding: 0 28px; top: 61px; }
   .admin-main { padding: 28px 28px 108px; }
+  .picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .admin-brand { font-size: 24px; }
   .photo-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px 18px;
   }
   .toast { left: auto; min-width: 240px; }
-  .edit-drawer {
+  .edit-drawer,
+  .photo-picker {
     top: 0;
     right: 0;
     width: min(420px, 100vw);
@@ -709,6 +901,7 @@ html[data-theme="light"] .hidden-badge {
     padding: 24px 24px 40px;
     border-left: 0.5px solid var(--gold-line);
   }
+  .photo-picker { width: min(520px, 100vw); }
 }
 
 @media (min-width: 1080px) {
@@ -738,7 +931,8 @@ html[data-theme="light"] .hidden-badge {
   .filter-tabs::-webkit-scrollbar { display: none; }
   .filter-tabs button { font-size: 11px; white-space: nowrap; }
   .toolbar-actions { justify-content: flex-end; }
-  .edit-drawer {
+  .edit-drawer,
+  .photo-picker {
     left: 0;
     right: 0;
     bottom: 0;
@@ -747,6 +941,7 @@ html[data-theme="light"] .hidden-badge {
     border-top: 0.5px solid var(--gold-line);
     border-radius: 18px 18px 0 0;
   }
+  .studio-nav { top: 86px; }
   .drawer-handle {
     display: block;
     width: 42px;
