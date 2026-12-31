@@ -22,6 +22,8 @@ Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. Th
 
 Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed.
 
+The studio notification to Alex is an HTML email with a plain-text fallback. Replying uses the client's address. When `desireddate` is a valid `YYYY-MM-DD` value, the notification also includes an all-day `.ics` hold and a Google Calendar link. The client confirmation email stays plain text.
+
 ## Theme
 
 The site keeps the original pictorialalchemy.com dark theme, typography, spacing, and lens mouse effect. Shared styles live in `public/assets/css/site.css`. The lens effect and rotating galleries live in `public/assets/js/site.js`.

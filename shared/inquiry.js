@@ -1,11 +1,16 @@
 // Shared inquiry handler for Pages Functions and the Worker.
 // Field names must stay: session, desireddate, name, phone, email, message.
 
+import { buildOwnerInquiryEmail } from "./inquiry-email.js";
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
 };
+
+const OWNER_EMAIL = 'Novalex1016@icloud.com';
+const FROM_EMAIL = 'Pictorial Alchemy <inquiries@pictorialalchemy.com>';
 
 export function inquiryOptionsResponse() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -42,8 +47,13 @@ export async function handleInquiry(request, env, waitUntil) {
     }
 
     const RESEND_API_KEY = env.RESEND_API_KEY;
+    const submittedAt = new Date();
+    const ownerEmail = buildOwnerInquiryEmail(
+      { session, desireddate, name, phone, email, message },
+      submittedAt
+    );
 
-    const sendEmail = async (to, subject, text) => {
+    const sendEmail = async (payload) => {
       return fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -51,25 +61,30 @@ export async function handleInquiry(request, env, waitUntil) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Pictorial Alchemy <inquiries@pictorialalchemy.com>',
-          to: [to],
-          subject: subject,
-          text: text,
+          from: FROM_EMAIL,
+          ...payload,
         }),
       });
     };
 
-    await sendEmail(
-      'Novalex1016@icloud.com',
-      `New Inquiry - ${session} - ${name}`,
-      `New inquiry from pictorialalchemy.com\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nSession Type: ${session}\nDesired Date: ${desireddate}\n\nMessage:\n${message}`
-    );
+    const ownerPayload = {
+      to: [OWNER_EMAIL],
+      reply_to: email,
+      subject: `New Inquiry - ${session} - ${name}`,
+      text: ownerEmail.text,
+      html: ownerEmail.html,
+    };
+    if (ownerEmail.attachments.length) {
+      ownerPayload.attachments = ownerEmail.attachments;
+    }
 
-    const confirmation = sendEmail(
-      email,
-      'Your inquiry has been received - Pictorial Alchemy',
-      `Hi ${name},\n\nThank you for reaching out! I received your inquiry for a ${session} session on ${desireddate} and will be in touch within 48 hours.\n\nLooking forward to connecting,\nPictorial Alchemy\npictorialalchemy.com`
-    );
+    await sendEmail(ownerPayload);
+
+    const confirmation = sendEmail({
+      to: [email],
+      subject: 'Your inquiry has been received - Pictorial Alchemy',
+      text: `Hi ${name},\n\nThank you for reaching out! I received your inquiry for a ${session} session on ${desireddate} and will be in touch within 48 hours.\n\nLooking forward to connecting,\nPictorial Alchemy\npictorialalchemy.com`,
+    });
 
     if (typeof waitUntil === 'function') {
       waitUntil(confirmation);
