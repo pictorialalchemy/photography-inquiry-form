@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  calendarHoldUrl,
+  handleCalendarHold,
+  signCalendarPayload,
+} from "./inquiry-calendar.js";
+import {
   buildInquiryIcs,
   buildOwnerInquiryEmail,
   buildOwnerInquiryHtml,
@@ -11,7 +16,6 @@ import {
   escapeHtml,
   escapeIcsText,
   foldIcsLine,
-  googleCalendarUrl,
   parseDesiredDate,
   phoneDialValue,
 } from "./inquiry-email.js";
@@ -26,6 +30,7 @@ const sample = {
 };
 
 const submittedAt = new Date("2026-12-31T23:12:00.000Z");
+const secret = "test-calendar-secret";
 
 describe("escapeHtml", () => {
   it("escapes markup in user input", () => {
@@ -58,8 +63,9 @@ describe("contact links", () => {
 });
 
 describe("owner html", () => {
-  it("renders summary, actions, and escaped sample content", () => {
-    const html = buildOwnerInquiryHtml(sample, submittedAt);
+  it("renders summary, actions, and escaped sample content", async () => {
+    const calendarUrl = await calendarHoldUrl("https://pictorialalchemy.com", secret, sample);
+    const html = buildOwnerInquiryHtml(sample, submittedAt, calendarUrl);
     assert.match(html, /Pictorial Alchemy/);
     assert.match(html, /https:\/\/pictorialalchemy.com\/apple-touch-icon.png/);
     assert.match(html, /Wedding/);
@@ -68,9 +74,12 @@ describe("owner html", () => {
     assert.match(html, /Reply by email/);
     assert.match(html, /Call/);
     assert.match(html, />\s*Text\s*</);
-    assert.match(html, /Add to Google Calendar/);
+    assert.match(html, /Add to Calendar/);
+    assert.match(html, /Tap to add this all-day hold to your calendar/);
+    assert.match(html, /\/api\/calendar\?/);
     assert.match(html, /garden ceremony in McAllen\.<br><br>Could we include video coverage/);
     assert.match(html, /America\/Chicago|CST|CDT/);
+    assert.doesNotMatch(html, /Google/);
     assert.doesNotMatch(html, /—/);
     assert.doesNotMatch(html, /Film/);
   });
@@ -103,14 +112,14 @@ describe("owner html", () => {
     assert.doesNotMatch(html, />\s*Call\s*</);
     assert.doesNotMatch(html, />\s*Text\s*</);
     assert.doesNotMatch(html, /Message/);
-    assert.doesNotMatch(html, /Add to Google Calendar/);
-    assert.doesNotMatch(html, /Apple Calendar/);
+    assert.doesNotMatch(html, /Add to Calendar/);
   });
 });
 
 describe("plain text", () => {
-  it("includes the submitted fields and action links", () => {
-    const text = buildOwnerInquiryText(sample, submittedAt);
+  it("includes the submitted fields and action links", async () => {
+    const calendarUrl = await calendarHoldUrl("https://pictorialalchemy.com", secret, sample);
+    const text = buildOwnerInquiryText(sample, submittedAt, calendarUrl);
     assert.match(text, /Name: Maya Chen/);
     assert.match(text, /Email: maya.chen@example.com/);
     assert.match(text, /Phone: \(956\) 555-0148/);
@@ -120,7 +129,8 @@ describe("plain text", () => {
     assert.match(text, /mailto:maya.chen@example.com/);
     assert.match(text, /tel:\+19565550148/);
     assert.match(text, /sms:\+19565550148/);
-    assert.match(text, /calendar.google.com/);
+    assert.match(text, /Add to Calendar: https:\/\/pictorialalchemy.com\/api\/calendar\?/);
+    assert.doesNotMatch(text, /Google/);
     assert.doesNotMatch(text, /—/);
   });
 });
@@ -149,21 +159,56 @@ describe("calendar hold", () => {
     }
   });
 
-  it("omits calendar output when the date is missing or invalid", () => {
+  it("omits calendar output when the date is missing or invalid", async () => {
     assert.equal(buildInquiryIcs({ ...sample, desireddate: "" }, submittedAt), "");
-    assert.equal(googleCalendarUrl({ ...sample, desireddate: "soon" }), "");
+    assert.equal(await calendarHoldUrl("https://pictorialalchemy.com", secret, { ...sample, desireddate: "soon" }), "");
     const email = buildOwnerInquiryEmail({ ...sample, desireddate: "not-a-date" }, submittedAt);
     assert.equal(email.attachments.length, 0);
-    assert.doesNotMatch(email.html, /Add to Google Calendar/);
+    assert.doesNotMatch(email.html, /Add to Calendar/);
   });
 
-  it("attaches a base64 ics for a valid date", () => {
-    const email = buildOwnerInquiryEmail(sample, submittedAt);
+  it("attaches a base64 ics for a valid date", async () => {
+    const calendarUrl = await calendarHoldUrl("https://pictorialalchemy.com", secret, sample);
+    const email = buildOwnerInquiryEmail(sample, submittedAt, calendarUrl);
     assert.equal(email.attachments.length, 1);
     assert.equal(email.attachments[0].filename, "hold-wedding-maya-chen-2027-06-12.ics");
     const decoded = Buffer.from(email.attachments[0].content, "base64").toString("utf8");
     assert.equal(decoded, email.ics);
-    assert.match(email.html, /dates=20270612%2F20270613/);
+    assert.match(email.html, /Add to Calendar/);
+    assert.match(email.html, /sig=/);
+  });
+});
+
+describe("signed calendar endpoint", () => {
+  it("returns an inline ics for a valid signature", async () => {
+    const url = await calendarHoldUrl("https://pictorialalchemy.com", secret, sample);
+    const response = await handleCalendarHold(new Request(url), { ADMIN_SESSION_SECRET: secret });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Content-Type"), "text/calendar; charset=utf-8");
+    assert.match(response.headers.get("Content-Disposition"), /^inline; filename="hold-wedding-maya-chen-2027-06-12\.ics"$/);
+    const ics = await response.text();
+    assert.match(ics, /BEGIN:VCALENDAR/);
+    assert.match(ics, /DTSTART;VALUE=DATE:20270612/);
+    assert.match(ics, /SUMMARY:Hold: Wedding - Maya Chen/);
+    assert.match(ics, /maya.chen@example.com/);
+  });
+
+  it("rejects tampered params and missing signatures", async () => {
+    const url = new URL(await calendarHoldUrl("https://pictorialalchemy.com", secret, sample));
+    url.searchParams.set("name", "Someone Else");
+    const tampered = await handleCalendarHold(new Request(url), { ADMIN_SESSION_SECRET: secret });
+    assert.equal(tampered.status, 403);
+
+    const unsigned = await handleCalendarHold(
+      new Request("https://pictorialalchemy.com/api/calendar?date=2027-06-12&name=Maya%20Chen"),
+      { ADMIN_SESSION_SECRET: secret }
+    );
+    assert.equal(unsigned.status, 403);
+  });
+
+  it("signs a compact payload", async () => {
+    const signature = await signCalendarPayload(secret, sample);
+    assert.match(signature, /^[A-Za-z0-9_-]+$/);
   });
 });
 

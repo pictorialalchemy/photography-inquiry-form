@@ -34,7 +34,7 @@ describe("handleInquiry", () => {
         email: "maya.chen@example.com",
         message: "Garden ceremony.\nVideo for the vows.",
       }),
-      { RESEND_API_KEY: "test" },
+      { RESEND_API_KEY: "test", ADMIN_SESSION_SECRET: "test-calendar-secret" },
       (promise) => pending.push(promise)
     );
 
@@ -51,7 +51,9 @@ describe("handleInquiry", () => {
     assert.equal(owner.reply_to, "maya.chen@example.com");
     assert.equal(owner.subject, "New Inquiry - Wedding - Maya Chen");
     assert.match(owner.html, /Maya Chen/);
-    assert.match(owner.html, /Add to Google Calendar/);
+    assert.match(owner.html, /Add to Calendar/);
+    assert.match(owner.html, /\/api\/calendar\?/);
+    assert.doesNotMatch(owner.html, /Google/);
     assert.match(owner.text, /Garden ceremony/);
     assert.equal(owner.attachments.length, 1);
     assert.match(owner.attachments[0].filename, /\.ics$/);
@@ -83,7 +85,7 @@ describe("handleInquiry", () => {
         phone: "9565550100",
         email: "jordan@example.com",
       }),
-      { RESEND_API_KEY: "test" },
+      { RESEND_API_KEY: "test", ADMIN_SESSION_SECRET: "test-calendar-secret" },
       (promise) => pending.push(promise)
     );
 
@@ -92,7 +94,7 @@ describe("handleInquiry", () => {
 
     assert.equal(response.status, 200);
     assert.equal(calls[0].attachments, undefined);
-    assert.doesNotMatch(calls[0].html, /Add to Google Calendar/);
+    assert.doesNotMatch(calls[0].html, /Add to Calendar/);
     assert.equal(
       calls[1].text,
       "Hi Jordan Hale,\n\nThank you for reaching out! I received your inquiry for a Portrait session on  and will be in touch within 48 hours.\n\nLooking forward to connecting,\nPictorial Alchemy\npictorialalchemy.com"

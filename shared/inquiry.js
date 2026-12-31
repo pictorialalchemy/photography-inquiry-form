@@ -1,6 +1,7 @@
 // Shared inquiry handler for Pages Functions and the Worker.
 // Field names must stay: session, desireddate, name, phone, email, message.
 
+import { calendarHoldUrl, calendarSigningSecret } from "./inquiry-calendar.js";
 import { buildOwnerInquiryEmail } from "./inquiry-email.js";
 
 const CORS_HEADERS = {
@@ -48,10 +49,13 @@ export async function handleInquiry(request, env, waitUntil) {
 
     const RESEND_API_KEY = env.RESEND_API_KEY;
     const submittedAt = new Date();
-    const ownerEmail = buildOwnerInquiryEmail(
-      { session, desireddate, name, phone, email, message },
-      submittedAt
+    const fields = { session, desireddate, name, phone, email, message };
+    const calendarUrl = await calendarHoldUrl(
+      new URL(request.url).origin,
+      calendarSigningSecret(env),
+      fields
     );
+    const ownerEmail = buildOwnerInquiryEmail(fields, submittedAt, calendarUrl);
 
     const sendEmail = async (payload) => {
       return fetch('https://api.resend.com/emails', {

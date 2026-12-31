@@ -6,6 +6,7 @@ import {
   handlePublicContent,
 } from "./admin-content.js";
 import { handleManifestPut, handlePhotoDelete, handleUpload } from "./admin-media.js";
+import { handleCalendarHold } from "./inquiry-calendar.js";
 import { handleInquiry, inquiryOptionsResponse } from "./inquiry.js";
 import { json, methodNotAllowed } from "./http.js";
 import { readManifest, serveMedia } from "./portfolio.js";
@@ -21,6 +22,10 @@ export async function handleApi(request, env, ctx) {
       return handleInquiry(request, env, waitUntil);
     }
     return methodNotAllowed("POST, OPTIONS");
+  }
+
+  if (path === "/api/calendar") {
+    return handleCalendarHold(request, env);
   }
 
   if (path === "/api/portfolio") {

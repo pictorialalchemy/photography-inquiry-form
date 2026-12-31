@@ -6,7 +6,7 @@ Production static site for [pictorialalchemy.com](https://pictorialalchemy.com),
 
 - **Build command:** none (static files)
 - **Build output directory:** `public`
-- **Functions:** `functions/` (inquiry endpoint at `/api/submit`, portfolio API, and private photo manager)
+- **Functions:** `functions/` (inquiry endpoint at `/api/submit`, signed calendar holds at `/api/calendar`, portfolio API, and private photo manager)
 - **Root directory:** repository root
 
 Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. That Worker serves `public/` and handles the same `/api/*` routes. Keep `RESEND_API_KEY` on both the Pages project and the Worker.
@@ -22,7 +22,7 @@ Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. Th
 
 Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed.
 
-The studio notification to Alex is an HTML email with a plain-text fallback. Replying uses the client's address. When `desireddate` is a valid `YYYY-MM-DD` value, the notification also includes an all-day `.ics` hold and a Google Calendar link. The client confirmation email stays plain text.
+The studio notification to Alex is an HTML email with a plain-text fallback. Replying uses the client's address. When `desireddate` is a valid `YYYY-MM-DD` value, the notification includes an all-day `.ics` hold and an Add to Calendar button. That button opens `/api/calendar`, which returns the hold as `text/calendar` after checking an HMAC signed with `CALENDAR_LINK_SECRET` or `ADMIN_SESSION_SECRET`. The client confirmation email stays plain text.
 
 ## Theme
 
@@ -54,6 +54,7 @@ Required Cloudflare bindings and secrets:
 
 - R2 binding `MEDIA_BUCKET` → `pictorial-alchemy-media`
 - `ADMIN_SESSION_SECRET`
+- optional `CALENDAR_LINK_SECRET` for signed Add to Calendar links; otherwise `ADMIN_SESSION_SECRET` is used
 - `RESEND_API_KEY` for email-code sign-in
 - optional `ADMIN_PASSWORD`
 

@@ -155,20 +155,6 @@ export function calendarHoldDescription(fields) {
   return lines.join("\n");
 }
 
-export function googleCalendarUrl(fields) {
-  const parsed = parseDesiredDate(fields.desireddate);
-  if (!parsed) return "";
-  const end = addCalendarDays(parsed, 1);
-  const params = new URLSearchParams({
-    action: "TEMPLATE",
-    text: calendarHoldTitle(fields.session, fields.name),
-    dates: `${parsed.ymd}/${end.ymd}`,
-    details: calendarHoldDescription(fields),
-    ctz: TIME_ZONE,
-  });
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-
 export function escapeIcsText(value) {
   return asText(value)
     .replace(/\\/g, "\\\\")
@@ -319,7 +305,7 @@ function actionButton(href, label, filled) {
     </table>`;
 }
 
-export function buildOwnerInquiryText(fields, submittedAt = new Date()) {
+export function buildOwnerInquiryText(fields, submittedAt = new Date(), calendarUrl = "") {
   const session = trimText(fields.session);
   const name = trimText(fields.name);
   const email = trimText(fields.email);
@@ -351,17 +337,15 @@ export function buildOwnerInquiryText(fields, submittedAt = new Date()) {
     lines.push(`Text: ${encodeSms(phone)}`);
   }
 
-  const googleUrl = googleCalendarUrl(fields);
-  if (googleUrl) {
-    lines.push(`Add to Google Calendar: ${googleUrl}`);
-    lines.push("Add to Calendar: open the attached .ics file in Apple Calendar.");
+  if (calendarUrl) {
+    lines.push(`Add to Calendar: ${calendarUrl}`);
   }
 
   lines.push("", `Submitted: ${formatSubmittedAt(submittedAt)}`, STUDIO_URL);
   return `${lines.join("\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
 
-export function buildOwnerInquiryHtml(fields, submittedAt = new Date()) {
+export function buildOwnerInquiryHtml(fields, submittedAt = new Date(), calendarUrl = "") {
   const session = trimText(fields.session);
   const name = trimText(fields.name);
   const email = trimText(fields.email);
@@ -373,7 +357,6 @@ export function buildOwnerInquiryHtml(fields, submittedAt = new Date()) {
   const mailto = email ? encodeMailto(email, replySubject) : "";
   const tel = phone ? encodeTel(phone) : "";
   const sms = phone ? encodeSms(phone) : "";
-  const googleUrl = googleCalendarUrl(fields);
   const submittedLabel = formatSubmittedAt(submittedAt);
 
   const summaryBits = [
@@ -420,19 +403,19 @@ export function buildOwnerInquiryHtml(fields, submittedAt = new Date()) {
     sms ? actionButton(sms, "Text", false) : "",
   ].join("");
 
-  const calendarBlock = googleUrl
+  const calendarBlock = calendarUrl
     ? `
       <tr>
         <td style="padding:26px 28px 8px 28px;">
           <div class="pa-kicker" style="font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;letter-spacing:1.8px;text-transform:uppercase;color:${COLORS.goldDeep};">Calendar</div>
           <div class="pa-copy" style="padding-top:8px;font-family:'Montserrat',Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:${COLORS.muted};">
-            Open the attached calendar file to add this all-day hold in Apple Calendar.
+            Tap to add this all-day hold to your calendar.
           </div>
         </td>
       </tr>
       <tr>
         <td style="padding:8px 28px 8px 28px;">
-          ${actionButton(googleUrl, "Add to Google Calendar", true)}
+          ${actionButton(calendarUrl, "Add to Calendar", true)}
         </td>
       </tr>`
     : "";
@@ -525,9 +508,9 @@ export function buildOwnerInquiryHtml(fields, submittedAt = new Date()) {
 </html>`;
 }
 
-export function buildOwnerInquiryEmail(fields, submittedAt = new Date()) {
-  const html = buildOwnerInquiryHtml(fields, submittedAt);
-  const text = buildOwnerInquiryText(fields, submittedAt);
+export function buildOwnerInquiryEmail(fields, submittedAt = new Date(), calendarUrl = "") {
+  const html = buildOwnerInquiryHtml(fields, submittedAt, calendarUrl);
+  const text = buildOwnerInquiryText(fields, submittedAt, calendarUrl);
   const ics = buildInquiryIcs(fields, submittedAt);
   const attachments = ics
     ? [
