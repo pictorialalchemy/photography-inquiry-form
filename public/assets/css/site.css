@@ -388,26 +388,6 @@ nav,
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
 }
 
-/* ABOUT */
-.about-section {
-  padding: 28px 48px 8px;
-  max-width: 760px;
-}
-
-.about-kicker {
-  font-size: 10px;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: #d4a853;
-  margin-bottom: 12px;
-}
-
-.about-copy {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #c0b4a4;
-}
-
 /* CONTACT */
 .contact-section {
   padding: 32px 48px 40px;
@@ -423,8 +403,7 @@ nav,
   align-items: baseline;
 }
 
-.contact-row[hidden],
-.about-section[hidden] {
+.contact-row[hidden] {
   display: none;
 }
 
@@ -1458,7 +1437,6 @@ footer {
   .hero { padding: 40px 28px 32px; }
   .portals { grid-template-columns: 1fr; padding: 0 28px 44px; }
   .portal-card { padding: 44px 32px 40px; }
-  .about-section { padding: 24px 28px 4px; }
   .contact-section { padding: 28px; }
   footer { flex-direction: column; gap: 16px; text-align: center; padding: 28px; }
   .footer-links { justify-content: center; }

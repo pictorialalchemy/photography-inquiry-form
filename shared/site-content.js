@@ -175,8 +175,6 @@ function validateHome(input, fallback) {
     creativePortalCta: line(src.creativePortalCta, 60) || fallback.creativePortalCta,
     galleryLabel: line(src.galleryLabel, 80) || fallback.galleryLabel,
     categoryLabel: line(src.categoryLabel, 80) || fallback.categoryLabel,
-    aboutHeading: line(src.aboutHeading, 80) || fallback.aboutHeading,
-    aboutText: block(src.aboutText, 800),
     seoTitle: line(src.seoTitle, 80) || fallback.seoTitle,
     seoDescription: block(src.seoDescription, 200) || fallback.seoDescription,
   };

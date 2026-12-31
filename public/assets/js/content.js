@@ -155,20 +155,6 @@
     });
   }
 
-  function applyAbout(page) {
-    const section = document.getElementById("aboutStudio");
-    if (!section || !page) return;
-    const heading = section.querySelector("[data-field='aboutHeading']");
-    const text = section.querySelector("[data-field='aboutText']");
-    if (!page.aboutText) {
-      section.hidden = true;
-      return;
-    }
-    section.hidden = false;
-    applyField(heading, page.aboutHeading);
-    applyField(text, page.aboutText);
-  }
-
   function applyRange(page) {
     if (!page || !Array.isArray(page.rangeCards)) return;
     document.querySelectorAll("[data-range-card]").forEach(function (card, index) {
@@ -321,7 +307,6 @@
     applySeo(page);
     applySite(payload.site);
     applyPageFields(page);
-    if (key === "home") applyAbout(page);
     if (key === "creative") applyRange(page);
     if (key === "weddings") applyPricing(payload);
     if (key === "inquire") {

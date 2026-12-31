@@ -196,9 +196,6 @@
       addField(portals, { path: "pages.home.creativePortalCta", label: "Creative card link", max: 60 });
       addField(portals, { path: "pages.home.galleryLabel", label: "Gallery heading", max: 80 });
       addField(portals, { path: "pages.home.categoryLabel", label: "Category heading", max: 80 });
-      const about = addGroup("About");
-      addField(about, { path: "pages.home.aboutHeading", label: "About heading", max: 80 });
-      addField(about, { path: "pages.home.aboutText", label: "About text", max: 800, multiline: true });
     }
 
     if (pageTab === "weddings") {

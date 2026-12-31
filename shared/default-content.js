@@ -40,8 +40,6 @@ export const DEFAULT_CONTENT = {
       creativePortalCta: "See portraits and creative work",
       galleryLabel: "A Glimpse of the Work",
       categoryLabel: "Explore by Moment",
-      aboutHeading: "About the Studio",
-      aboutText: "Pictorial Alchemy is a McAllen photography and video studio led by Alex Martinez. The work covers weddings, portraits, creative sessions, and commercial visuals across the Rio Grande Valley and South Texas.",
       seoTitle: "McAllen Photographer, Video & Creative Work | Pictorial Alchemy",
       seoDescription: "Pictorial Alchemy is a McAllen, Texas photography and video studio serving the Rio Grande Valley and South Texas. Weddings, portraits, creative sessions, and commercial visuals by Alex Martinez.",
     },
