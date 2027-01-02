@@ -1,88 +1,247 @@
 // Shared inquiry handler for Pages Functions and the Worker.
 // Field names must stay: session, desireddate, name, phone, email, message.
+import { consumeLimit, limitKey, clientIp } from "./rate-limit.js";
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+const PRODUCTION_HOSTS = new Set(["pictorialalchemy.com", "www.pictorialalchemy.com"]);
+const SESSIONS = new Set([
+  "Wedding", "Engagement", "Elopement", "Portrait",
+  "Headshots", "Private Party", "Special Event", "Other",
+]);
+const MAX_BODY_BYTES = 32 * 1024;
+const LIMITS = {
+  session: 40, desireddate: 10, name: 120, phone: 30,
+  email: 254, message: 5000, company_website: 200,
+  "cf-turnstile-response": 2048,
 };
 
-export function inquiryOptionsResponse() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
+function isAllowedOrigin(request, origin) {
+  try {
+    const o = new URL(origin);
+    if (o.origin !== origin) return false;
+    if (o.origin === new URL(request.url).origin) return true;
+    return o.protocol === "https:" && PRODUCTION_HOSTS.has(o.host);
+  } catch {
+    return false;
+  }
+}
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin");
+  const headers = { Vary: "Origin" };
+  if (origin && isAllowedOrigin(request, origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    headers["Access-Control-Allow-Headers"] = "Content-Type";
+  }
+  return headers;
+}
+
+export function inquiryOptionsResponse(request) {
+  const origin = request.headers.get("Origin");
+  return new Response(null, {
+    status: origin && !isAllowedOrigin(request, origin) ? 403 : 204,
+    headers: corsHeaders(request),
+  });
+}
+
+class InputError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function readBody(request) {
+  if (Number(request.headers.get("Content-Length") || 0) > MAX_BODY_BYTES) {
+    throw new InputError("Your inquiry is too large.", 413);
+  }
+  if (!request.body) throw new InputError("Send the inquiry form.");
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      throw new InputError("Your inquiry is too large.", 413);
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  const contentType = request.headers.get("Content-Type") || "";
+  const type = contentType.split(";")[0].trim().toLowerCase();
+  let get;
+  try {
+    if (type === "application/json") {
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid body");
+      get = key => data[key];
+    } else if (type === "multipart/form-data" || type === "application/x-www-form-urlencoded") {
+      const data = await new Response(bytes, { headers: { "Content-Type": contentType } }).formData();
+      get = key => data.get(key);
+    } else {
+      throw new InputError("Unsupported form format.", 415);
+    }
+  } catch (err) {
+    if (err instanceof InputError) throw err;
+    throw new InputError("Could not read the inquiry form.");
+  }
+
+  const fields = {};
+  for (const [key, max] of Object.entries(LIMITS)) {
+    const value = get(key);
+    if (value == null) {
+      fields[key] = "";
+      continue;
+    }
+    if (typeof value !== "string") throw new InputError("Invalid form field: " + key + ".");
+    fields[key] = value.trim();
+    if (fields[key].length > max) throw new InputError("Form field is too long: " + key + ".");
+    if (key !== "message" && /[\u0000-\u001f\u007f]/.test(fields[key])) {
+      throw new InputError("Invalid form field: " + key + ".");
+    }
+  }
+  return fields;
+}
+
+function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
 export async function handleInquiry(request, env, waitUntil) {
+  const reply = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      ...corsHeaders(request),
+      ...extra,
+    },
+  });
+  const limited = result => reply(
+    { error: "Too many inquiries. Please try again later or call (956) 534-6057." },
+    429,
+    { "Retry-After": String(result.retryAfter) }
+  );
+
   try {
-    const contentType = request.headers.get('Content-Type') || '';
-    let session = '', desireddate = '', name = '', phone = '', email = '', message = '';
-
-    if (contentType.includes('application/json')) {
-      const json = await request.json();
-      session     = json.session     || '';
-      desireddate = json.desireddate || '';
-      name        = json.name        || '';
-      phone       = json.phone       || '';
-      email       = json.email       || '';
-      message     = json.message     || '';
-    } else {
-      const formData = await request.formData();
-      session     = formData.get('session')     || '';
-      desireddate = formData.get('desireddate') || '';
-      name        = formData.get('name')        || '';
-      phone       = formData.get('phone')       || '';
-      email       = formData.get('email')       || '';
-      message     = formData.get('message')     || '';
+    const origin = request.headers.get("Origin");
+    if (origin && !isAllowedOrigin(request, origin)) {
+      return reply({ error: "Please submit your inquiry from pictorialalchemy.com." }, 403);
     }
 
-    if (!name || !email || !phone || !session) {
-      return new Response(
-        JSON.stringify({ error: 'Missing required fields.' }),
-        { status: 400, headers: { 'Content-Type': 'application/json', ...CORS_HEADERS } }
-      );
+    const fields = await readBody(request);
+    if (fields.company_website) return reply({ ok: true });
+
+    const { session, desireddate, name, phone, email, message } = fields;
+    if (!name || !email || !phone || !session || !desireddate) {
+      return reply({ error: "Missing required fields." }, 400);
+    }
+    if (!SESSIONS.has(session) || !validDate(desireddate)) {
+      return reply({ error: "Choose a valid session type and date." }, 400);
+    }
+    if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
+      return reply({ error: "Enter a valid email address." }, 400);
+    }
+    if (!/^[0-9+().\-\s]+$/.test(phone) || phone.replace(/\D/g, "").length < 7) {
+      return reply({ error: "Enter a valid phone number." }, 400);
     }
 
-    const RESEND_API_KEY = env.RESEND_API_KEY;
+    if (!env.TURNSTILE_SECRET_KEY) {
+      return reply({ error: "The inquiry form is temporarily unavailable. Please call (956) 534-6057." }, 503);
+    }
 
-    const sendEmail = async (to, subject, text) => {
-      return fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${RESEND_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
+    const ip = clientIp(request);
+    const token = fields["cf-turnstile-response"];
+    const verificationError = "Please complete the security check and try again.";
+    if (!token) return reply({ error: verificationError }, 403);
+
+    let verified;
+    try {
+      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          from: 'Pictorial Alchemy <inquiries@pictorialalchemy.com>',
-          to: [to],
-          subject: subject,
-          text: text,
+          secret: env.TURNSTILE_SECRET_KEY,
+          response: token,
+          remoteip: ip === "unknown" ? undefined : ip,
         }),
       });
-    };
+      if (!response.ok) throw new Error("Verification unavailable");
+      verified = await response.json();
+    } catch {
+      return reply({ error: "Could not complete the security check. Please try again." }, 503);
+    }
 
-    await sendEmail(
-      'Novalex1016@icloud.com',
-      `New Inquiry - ${session} - ${name}`,
-      `New inquiry from pictorialalchemy.com\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nSession Type: ${session}\nDesired Date: ${desireddate}\n\nMessage:\n${message}`
+    const host = new URL(request.url).hostname;
+    const hostnameMatches = verified.hostname === host ||
+      (PRODUCTION_HOSTS.has(host) && PRODUCTION_HOSTS.has(verified.hostname));
+    if (verified.success !== true || verified.action !== "inquiry" || !hostnameMatches) {
+      return reply({ error: verificationError }, 403);
+    }
+
+    if (!env.MEDIA_BUCKET || !env.ADMIN_SESSION_SECRET || !env.RESEND_API_KEY) {
+      return reply({ error: "The inquiry form is temporarily unavailable. Please call (956) 534-6057." }, 503);
+    }
+
+    const ipLimit = await consumeLimit(env, request, await limitKey(env, "inquiry-ip", ip), 5, 600);
+    if (!ipLimit.ok) return limited(ipLimit);
+
+    const recipientLimit = await consumeLimit(
+      env, request, await limitKey(env, "inquiry-email", email.toLowerCase()), 3, 3600
     );
+    if (!recipientLimit.ok) return limited(recipientLimit);
+
+    const sendEmail = (to, subject, text, replyTo) => fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.RESEND_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Pictorial Alchemy <inquiries@pictorialalchemy.com>",
+        to: [to],
+        subject,
+        text,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
+    });
+
+    const sent = await sendEmail(
+      "Novalex1016@icloud.com",
+      "New Inquiry - " + session + " - " + name,
+      "New inquiry from pictorialalchemy.com\n\nName: " + name + "\nEmail: " + email +
+      "\nPhone: " + phone + "\nSession Type: " + session + "\nDesired Date: " + desireddate +
+      "\n\nMessage:\n" + message,
+      email
+    );
+    if (!sent.ok) {
+      return reply({ error: "Could not send your inquiry. Please try again or call (956) 534-6057." }, 502);
+    }
 
     const confirmation = sendEmail(
       email,
-      'Your inquiry has been received - Pictorial Alchemy',
-      `Hi ${name},\n\nThank you for reaching out! I received your inquiry for a ${session} session on ${desireddate} and will be in touch within 48 hours.\n\nLooking forward to connecting,\nPictorial Alchemy\npictorialalchemy.com`
-    );
+      "Your inquiry has been received - Pictorial Alchemy",
+      "Thank you for reaching out!\n\nI received your inquiry for a " + session +
+      " session on " + desireddate + " and will be in touch within 48 hours.\n\nLooking forward to connecting,\nPictorial Alchemy\npictorialalchemy.com"
+    ).catch(() => null);
 
-    if (typeof waitUntil === 'function') {
-      waitUntil(confirmation);
-    }
+    if (typeof waitUntil === "function") waitUntil(confirmation);
+    else await confirmation;
 
-    return new Response(JSON.stringify({ ok: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
-    });
+    return reply({ ok: true });
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: 'Server error. Please try again.' }),
-      { status: 500, headers: { 'Content-Type': 'application/json', ...CORS_HEADERS } }
-    );
+    if (err instanceof InputError) return reply({ error: err.message }, err.status);
+    return reply({ error: "Server error. Please try again." }, 500);
   }
 }

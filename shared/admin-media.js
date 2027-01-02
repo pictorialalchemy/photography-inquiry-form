@@ -25,7 +25,6 @@ export async function handleUpload(request, env) {
   }
 
   let bytes;
-  let declaredType = "";
   const contentType = request.headers.get("Content-Type") || "";
 
   try {
@@ -35,10 +34,8 @@ export async function handleUpload(request, env) {
       if (!file || typeof file.arrayBuffer !== "function") {
         return json({ error: "Choose an image to upload." }, 400);
       }
-      declaredType = file.type || "";
       bytes = new Uint8Array(await file.arrayBuffer());
     } else {
-      declaredType = contentType.split(";")[0].trim();
       bytes = new Uint8Array(await request.arrayBuffer());
     }
   } catch (err) {
@@ -50,8 +47,7 @@ export async function handleUpload(request, env) {
     return json({ error: "Images must be 15 MB or smaller." }, 413);
   }
 
-  const sniffed = sniffImageType(bytes);
-  const type = sniffed || declaredType;
+  const type = sniffImageType(bytes);
   if (!ALLOWED_TYPES.has(type)) {
     return json({ error: "Upload a WebP, JPEG, PNG, or GIF image." }, 415);
   }
