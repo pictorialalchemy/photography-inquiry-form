@@ -180,8 +180,40 @@ describe("inquiry hardening", () => {
     assert.equal(emails.length, 2);
     assert.deepEqual(emails[0].payload.to, ["Novalex1016@icloud.com"]);
     assert.equal(emails[0].payload.reply_to, "maya.chen@example.com");
+    assert.equal(emails[0].payload.from, "Pictorial Alchemy <inquiries@pictorialalchemy.com>");
+    assert.equal(emails[0].payload.subject, "New Inquiry - Wedding - Maya Chen");
+    assert.equal(typeof emails[0].payload.html, "string");
+    assert.equal(typeof emails[0].payload.text, "string");
+    assert.match(emails[0].payload.html, /Maya Chen/);
     assert.deepEqual(emails[1].payload.to, ["maya.chen@example.com"]);
+    assert.equal(emails[1].payload.subject, "Your inquiry has been received - Pictorial Alchemy");
+    assert.equal(typeof emails[1].payload.html, "string");
+    assert.equal(typeof emails[1].payload.text, "string");
     assert.equal(calls[0].href.includes("siteverify"), true);
+  });
+
+  it("escapes visitor HTML in both inquiry emails", async () => {
+    const { calls } = mockServices();
+    const pending = [];
+    const response = await handleInquiry(
+      jsonRequest(inquiryBody({
+        name: `Maya <img src=x onerror=alert(1)>`,
+        message: `Line one\n<script>alert(1)</script>`,
+      })),
+      inquiryEnv(),
+      (promise) => pending.push(promise)
+    );
+    assert.equal(response.status, 200);
+    await Promise.all(pending);
+    const emails = calls.filter((call) => call.href.includes("api.resend.com"));
+    assert.equal(emails.length, 2);
+    for (const email of emails) {
+      assert.equal(email.payload.html.includes("<script>"), false);
+      assert.equal(email.payload.html.includes("<img src=x"), false);
+    }
+    assert.match(emails[0].payload.html, /Maya &lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.match(emails[0].payload.html, /Line one<br>&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.match(emails[1].payload.html, /Hi Maya,/);
   });
 
   it("returns an error when the owner email fails", async () => {
