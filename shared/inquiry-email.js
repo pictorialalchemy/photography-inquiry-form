@@ -183,7 +183,7 @@ function footerBlock() {
       '<td class="email-pad" align="center" style="padding:8px 40px 36px;">' +
         '<div style="width:72px;height:1px;margin:0 auto 20px;background-color:' + COLOR.line + ';line-height:1px;font-size:1px;">&nbsp;</div>' +
         '<div class="email-gold" style="font-family:' + FONT_SERIF + ";font-size:15px;font-style:italic;color:" + COLOR.gold + ';">Pictorial Alchemy</div>' +
-        '<div style="padding-top:8px;font-family:' + FONT_SANS + ";font-size:11px;letter-spacing:1.4px;color:" + COLOR.muted + ';">McAllen, Texas · South Texas and Beyond</div>' +
+        '<div style="padding-top:8px;font-family:' + FONT_SANS + ";font-size:11px;letter-spacing:1.4px;color:" + COLOR.muted + ';">South Texas and Beyond</div>' +
         '<div style="padding-top:10px;font-family:' + FONT_SANS + ';font-size:12px;line-height:1.7;">' +
           '<a href="' + SITE_URL + '" class="email-gold" style="color:' + COLOR.gold + ';text-decoration:none;">pictorialalchemy.com</a>' +
           '<span style="color:' + COLOR.muted + ';"> · </span>' +
@@ -269,7 +269,8 @@ export function buildOwnerNotification({ name, email, phone, session, desireddat
     "Desired Date: " + desireddate + "\n\n" +
     "Message:\n" + (trimmedMessage || "(No message provided.)") + "\n\n" +
     "Reply: " + email + "\n" +
-    "Call: " + phone;
+    "Call: " + phone + "\n\n" +
+    "South Texas and Beyond";
 
   return { html, text };
 }
@@ -340,7 +341,8 @@ export function buildVisitorConfirmation({ name, session, desireddate }) {
     "Portfolio: " + PORTFOLIO_URL + "\n" +
     "Instagram: " + INSTAGRAM_HANDLE + "\n" +
     INSTAGRAM_URL + "\n" +
-    "Phone: " + STUDIO_PHONE_DISPLAY;
+    "Phone: " + STUDIO_PHONE_DISPLAY + "\n" +
+    "South Texas and Beyond";
 
   return { html, text };
 }

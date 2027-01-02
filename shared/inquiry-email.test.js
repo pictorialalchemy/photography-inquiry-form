@@ -70,6 +70,10 @@ describe("inquiry email content", () => {
     assert.match(html, /June 12, 2027/);
     assert.match(text, /Name: Maya Chen/);
     assert.match(text, /Reply: maya\.chen@example\.com/);
+    assert.match(html, /South Texas and Beyond/);
+    assert.match(text, /South Texas and Beyond/);
+    assert.equal(html.includes("McAllen, Texas"), false);
+    assert.equal(text.includes("McAllen, Texas"), false);
   });
 
   it("restates the session and date in the confirmation with studio links", () => {
@@ -84,6 +88,10 @@ describe("inquiry email content", () => {
     assert.match(text, /Thank you for reaching out!/);
     assert.match(text, /Wedding session on June 12, 2027/);
     assert.match(text, /within 48 hours/);
+    assert.match(html, /South Texas and Beyond/);
+    assert.match(text, /South Texas and Beyond/);
+    assert.equal(html.includes("McAllen, Texas"), false);
+    assert.equal(text.includes("McAllen, Texas"), false);
   });
 
   it("formats ISO dates and phone numbers for display", () => {
