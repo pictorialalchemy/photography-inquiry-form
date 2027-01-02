@@ -38,7 +38,7 @@
   <meta name="twitter:title" content="Portfolio | Wedding, Portrait &amp; Creative Photography in McAllen, TX" />
   <meta name="twitter:description" content="A native gallery of Pictorial Alchemy weddings, portraits, and creative sessions across South Texas." />
   <meta name="twitter:image" content="https://pictorialalchemy.com/assets/images/portfolio/portfolio-cover.webp" />
-  <link rel="stylesheet" href="/assets/css/site.css?v=2027-4" />
+  <link rel="stylesheet" href="/assets/css/site.css?v=2027-6" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -142,6 +142,7 @@
       <a href="https://www.instagram.com/pictorial.alchemist" target="_blank" rel="noopener">Instagram</a>
       <a href="https://www.tiktok.com/@pictorialalchemist" target="_blank" rel="noopener">TikTok</a>
       <a href="https://www.facebook.com/people/Pictorial-Alchemy/61562134373020/" target="_blank" rel="noopener">Facebook</a>
+      <a href="/privacy/">Privacy</a>
     </div>
   </footer>
 
@@ -170,19 +171,26 @@
         <label for="desireddate">Desired Date <span class="req">*</span></label>
         <input type="date" id="desireddate" name="desireddate" required />
         <label for="name">Full Name <span class="req">*</span></label>
-        <input type="text" id="name" name="name" placeholder="Your full name" required />
+        <input type="text" id="name" name="name" maxlength="120" placeholder="Your full name" required />
         <div class="modal-row">
           <div>
             <label for="phone">Phone Number <span class="req">*</span></label>
-            <input type="tel" id="phone" name="phone" placeholder="(956) 000-0000" required />
+            <input type="tel" id="phone" name="phone" maxlength="30" placeholder="(956) 000-0000" required />
           </div>
           <div>
             <label for="email">Email Address <span class="req">*</span></label>
-            <input type="email" id="email" name="email" placeholder="you@email.com" required />
+            <input type="email" id="email" name="email" maxlength="254" placeholder="you@email.com" required />
           </div>
         </div>
         <label for="message">Tell Me About Your Vision</label>
-        <textarea id="message" name="message" placeholder="Share your date, location, and anything else you'd like me to know..."></textarea>
+        <textarea id="message" name="message" maxlength="5000" placeholder="Share your date, location, and anything else you'd like me to know..."></textarea>
+        <div class="inquiry-honeypot" aria-hidden="true">
+          <label>Leave this field empty
+            <input type="text" name="company_website" tabindex="-1" autocomplete="off" value="" />
+          </label>
+        </div>
+        <div class="inquiry-turnstile" data-sitekey="0x4AAAAAAHNk5Pa6P1_faHod"></div>
+        <p class="inquiry-privacy">We use your details to respond to your inquiry. See our <a href="/privacy/">Privacy Notice</a>.</p>
         <button type="submit" class="modal-submit">Send my inquiry</button>
         <div class="modal-msg success">Thank you! Your inquiry was received. I'll be in touch within 48 hours.</div>
         <div class="modal-msg error">Something went wrong. Please try again or reach out directly.</div>
@@ -194,6 +202,7 @@
   <script src="/assets/js/hydrate.js?v=2027-4"></script>
   <script src="/assets/js/content.js?v=2027-4"></script>
   <script src="/assets/js/portfolio.js?v=2027-4"></script>
-  <script src="/assets/js/site.js?v=2027-4"></script>
+  <script src="/assets/js/site.js?v=2027-5"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&amp;onload=paTurnstileReady" async defer></script>
 </body>
 </html>

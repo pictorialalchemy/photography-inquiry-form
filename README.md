@@ -20,7 +20,13 @@ Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. Th
 - `email` (required)
 - `message`
 
-Set the `RESEND_API_KEY` secret on the Pages project so inquiries can be emailed.
+Set the `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` secrets on the Pages project so inquiries can be verified and emailed.
+
+Run the inquiry and admin hardening tests with:
+
+```bash
+node --experimental-detect-module --test shared/security.test.js
+```
 
 ## Theme
 
@@ -53,6 +59,7 @@ Required Cloudflare bindings and secrets:
 - R2 binding `MEDIA_BUCKET` → `pictorial-alchemy-media`
 - `ADMIN_SESSION_SECRET`
 - `RESEND_API_KEY` for email-code sign-in
+- `TURNSTILE_SECRET_KEY` for inquiry form verification
 - optional `ADMIN_PASSWORD`
 
 ## Manual fallback edits

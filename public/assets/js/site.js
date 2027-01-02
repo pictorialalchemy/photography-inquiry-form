@@ -33,7 +33,33 @@
     });
   });
 
+  function renderTurnstiles() {
+    if (!window.turnstile) return;
+    document.querySelectorAll(".inquiry-turnstile").forEach(function (container) {
+      if (container.dataset.widgetId !== undefined) return;
+      container.dataset.widgetId = String(window.turnstile.render(container, {
+        sitekey: container.dataset.sitekey,
+        action: "inquiry",
+        size: "flexible"
+      }));
+    });
+  }
+  window.paTurnstileReady = renderTurnstiles;
+  renderTurnstiles();
+  if (!window.turnstile) {
+    let tries = 0;
+    const waitForTurnstile = function () {
+      if (window.turnstile) {
+        renderTurnstiles();
+        return;
+      }
+      if (tries++ < 100) setTimeout(waitForTurnstile, 50);
+    };
+    waitForTurnstile();
+  }
+
   document.querySelectorAll("form[data-inquiry-form]").forEach(function (form) {
+    const turnstileBox = form.querySelector(".inquiry-turnstile");
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
       const btn = form.querySelector('[type="submit"]');
@@ -49,9 +75,18 @@
       if (errorMsg) errorMsg.style.display = "none";
 
       try {
+        const widgetId = turnstileBox && turnstileBox.dataset.widgetId;
+        const token = window.turnstile && widgetId !== undefined
+          ? window.turnstile.getResponse(widgetId)
+          : "";
+        if (!token) {
+          throw new Error("Please complete the security check and try again, or call (956) 534-6057.");
+        }
+        const body = new FormData(form);
+        body.set("cf-turnstile-response", token);
         const res = await fetch("/api/submit", {
           method: "POST",
-          body: new FormData(form),
+          body: body,
         });
         const data = await res.json().catch(function () { return {}; });
         if (res.ok) {
@@ -63,9 +98,14 @@
         }
       } catch (err) {
         if (errorMsg) {
-          errorMsg.textContent = "Something went wrong. Please try again or call (956) 534-6057.";
+          errorMsg.textContent = err instanceof Error && err.message.indexOf("Please complete the security check") === 0
+            ? err.message
+            : "Something went wrong. Please try again or call (956) 534-6057.";
           errorMsg.style.display = "block";
         }
+      } finally {
+        const resetId = turnstileBox && turnstileBox.dataset.widgetId;
+        if (window.turnstile && resetId !== undefined) window.turnstile.reset(resetId);
       }
 
       if (btn) {

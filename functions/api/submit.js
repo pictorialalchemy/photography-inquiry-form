@@ -2,7 +2,7 @@
 // FILE: functions/api/submit.js
 // Sends inquiry form submissions via Resend.
 // Emails owner at Novalex1016@icloud.com and confirms to client.
-// CORS enabled for all origins (proxied via Cloudflare Worker)
+// CORS allows only the site's own origins.
 // ==============================================================
 
 import { handleApi } from '../../shared/api.js';

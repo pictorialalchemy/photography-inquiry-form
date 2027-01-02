@@ -1,10 +1,11 @@
 import { json } from "./http.js";
+import { consumeLimit } from "./rate-limit.js";
 
 const COOKIE = "pa_admin_session";
 const CODE_KEY = "_auth/code.json";
 const CODE_TTL_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-const SESSION_MAX_AGE = 2592000;
+const SESSION_MAX_AGE = 604800; // 7 days
 const ADMIN_EMAIL = "Novalex1016@icloud.com";
 const encoder = new TextEncoder();
 
@@ -36,6 +37,28 @@ export async function handleAuthPost(request, env) {
   const action = body && body.action;
   if (action === "logout") {
     return json({ ok: true }, 200, { "Set-Cookie": clearCookie(request) });
+  }
+  if (action === "request-code" || action === "verify-code" || action === "password") {
+    try {
+      const checks = [];
+      if (action === "request-code") {
+        checks.push(["auth-code-minute", 1, 60], ["auth-code-hour", 5, 3600]);
+      } else {
+        checks.push(["auth-verify-hour", 20, 3600]);
+      }
+      for (const [id, max, seconds] of checks) {
+        const result = await consumeLimit(env, request, id, max, seconds);
+        if (!result.ok) {
+          return json(
+            { error: "Too many sign-in attempts. Please try again later." },
+            429,
+            { "Retry-After": String(result.retryAfter) }
+          );
+        }
+      }
+    } catch {
+      return json({ error: "Sign-in is temporarily unavailable. Please try again." }, 503);
+    }
   }
   if (action === "request-code") return requestCode(env);
   if (action === "verify-code") return verifyCode(request, env, body.code);

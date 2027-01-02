@@ -14,8 +14,16 @@ export async function handleApi(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
+  if (path.startsWith("/api/admin/") && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const origin = request.headers.get("Origin");
+    const fetchSite = request.headers.get("Sec-Fetch-Site");
+    if ((origin && origin !== url.origin) || (!origin && fetchSite && fetchSite !== "same-origin" && fetchSite !== "none")) {
+      return json({ error: "Cross-site request blocked." }, 403);
+    }
+  }
+
   if (path === "/api/submit") {
-    if (request.method === "OPTIONS") return inquiryOptionsResponse();
+    if (request.method === "OPTIONS") return inquiryOptionsResponse(request);
     if (request.method === "POST") {
       const waitUntil = ctx && typeof ctx.waitUntil === "function" ? ctx.waitUntil.bind(ctx) : undefined;
       return handleInquiry(request, env, waitUntil);

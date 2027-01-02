@@ -2,3 +2,6 @@
 .dev.vars
 .DS_Store
 node_modules/
+.env
+.env.*
+.dev.vars.*
