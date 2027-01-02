@@ -6,7 +6,7 @@ Production static site for [pictorialalchemy.com](https://pictorialalchemy.com),
 
 - **Build command:** none (static files)
 - **Build output directory:** `public`
-- **Functions:** `functions/` (inquiry endpoint at `/api/submit`, portfolio API, and private photo manager)
+- **Functions:** `functions/` (inquiry endpoint at `/api/submit`, signed calendar holds at `/api/calendar`, portfolio API, and private photo manager)
 - **Root directory:** repository root
 
 Workers Builds on this repository also deploy a Worker from `wrangler.jsonc`. That Worker serves `public/` and handles the same `/api/*` routes. Keep `RESEND_API_KEY` on both the Pages project and the Worker.
@@ -28,7 +28,7 @@ Run the inquiry and admin hardening tests with:
 node --experimental-detect-module --test shared/security.test.js shared/inquiry-email.test.js
 ```
 
-Inquiry emails are sent as HTML with a plain-text fallback. Visitor-supplied values are escaped in the HTML templates in `shared/inquiry-email.js`.
+Inquiry emails are sent as HTML with a plain-text fallback. Visitor-supplied values are escaped in the HTML templates in `shared/inquiry-email.js`. When an inquiry includes a valid date, the owner notification also attaches an all-day `.ics` hold and an Add to Calendar button that opens `/api/calendar`. That endpoint returns the hold as `text/calendar` after checking an HMAC signed with `CALENDAR_LINK_SECRET` or `ADMIN_SESSION_SECRET`.
 
 ## Theme
 

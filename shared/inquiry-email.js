@@ -194,7 +194,7 @@ function footerBlock() {
   );
 }
 
-export function buildOwnerNotification({ name, email, phone, session, desireddate, message }) {
+export function buildOwnerNotification({ name, email, phone, session, desireddate, message }, calendarUrl = "") {
   const safeName = escapeHtml(name);
   const safeEmail = escapeHtml(email);
   const safePhone = escapeHtml(phone);
@@ -252,6 +252,15 @@ export function buildOwnerNotification({ name, email, phone, session, desireddat
         "</table>" +
       "</td>" +
     "</tr>" +
+    (calendarUrl
+      ? "<tr>" +
+          '<td class="email-pad" style="padding:18px 40px 8px;">' +
+            '<div style="font-family:' + FONT_SANS + ";font-size:10px;letter-spacing:2.2px;text-transform:uppercase;color:" + COLOR.muted + ';padding-bottom:10px;">Calendar</div>' +
+            '<div class="email-body" style="padding-bottom:14px;font-family:' + FONT_SANS + ";font-size:14px;line-height:1.7;color:" + COLOR.body + ';">Tap to add this all-day hold to your calendar.</div>' +
+            button(calendarUrl, "Add to Calendar") +
+          "</td>" +
+        "</tr>"
+      : "") +
     footerBlock();
 
   const html = wrapEmail({
@@ -269,8 +278,9 @@ export function buildOwnerNotification({ name, email, phone, session, desireddat
     "Desired Date: " + desireddate + "\n\n" +
     "Message:\n" + (trimmedMessage || "(No message provided.)") + "\n\n" +
     "Reply: " + email + "\n" +
-    "Call: " + phone + "\n\n" +
-    "South Texas and Beyond";
+    "Call: " + phone + "\n" +
+    (calendarUrl ? "Add to Calendar: " + calendarUrl + "\n" : "") +
+    "\nSouth Texas and Beyond";
 
   return { html, text };
 }

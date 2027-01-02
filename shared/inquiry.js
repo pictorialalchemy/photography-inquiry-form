@@ -1,6 +1,7 @@
 // Shared inquiry handler for Pages Functions and the Worker.
 // Field names must stay: session, desireddate, name, phone, email, message.
 import { consumeLimit, limitKey, clientIp } from "./rate-limit.js";
+import { calendarHoldUrl, calendarSigningSecret, ownerCalendarAttachment } from "./inquiry-calendar.js";
 import { buildOwnerNotification, buildVisitorConfirmation } from "./inquiry-email.js";
 
 const PRODUCTION_HOSTS = new Set(["pictorialalchemy.com", "www.pictorialalchemy.com"]);
@@ -203,7 +204,7 @@ export async function handleInquiry(request, env, waitUntil) {
     );
     if (!recipientLimit.ok) return limited(recipientLimit);
 
-    const sendEmail = (to, subject, text, html, replyTo) => fetch("https://api.resend.com/emails", {
+    const sendEmail = (to, subject, text, html, replyTo, attachments) => fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + env.RESEND_API_KEY,
@@ -216,16 +217,27 @@ export async function handleInquiry(request, env, waitUntil) {
         text,
         html,
         ...(replyTo ? { reply_to: replyTo } : {}),
+        ...(attachments && attachments.length ? { attachments } : {}),
       }),
     });
 
-    const ownerEmail = buildOwnerNotification({ name, email, phone, session, desireddate, message });
+    const calendarUrl = await calendarHoldUrl(
+      new URL(request.url).origin,
+      calendarSigningSecret(env),
+      { name, email, phone, session, desireddate, message }
+    );
+    const calendarAttachment = ownerCalendarAttachment({ name, email, phone, session, desireddate, message });
+    const ownerEmail = buildOwnerNotification(
+      { name, email, phone, session, desireddate, message },
+      calendarUrl
+    );
     const sent = await sendEmail(
       "Novalex1016@icloud.com",
       "New Inquiry - " + session + " - " + name,
       ownerEmail.text,
       ownerEmail.html,
-      email
+      email,
+      calendarAttachment ? [calendarAttachment] : undefined
     );
     if (!sent.ok) {
       return reply({ error: "Could not send your inquiry. Please try again or call (956) 534-6057." }, 502);

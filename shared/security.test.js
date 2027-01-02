@@ -185,10 +185,16 @@ describe("inquiry hardening", () => {
     assert.equal(typeof emails[0].payload.html, "string");
     assert.equal(typeof emails[0].payload.text, "string");
     assert.match(emails[0].payload.html, /Maya Chen/);
+    assert.match(emails[0].payload.html, /Add to Calendar/);
+    assert.equal(emails[0].payload.html.includes("Google"), false);
+    assert.equal(Array.isArray(emails[0].payload.attachments), true);
+    assert.match(emails[0].payload.attachments[0].filename, /\.ics$/);
     assert.deepEqual(emails[1].payload.to, ["maya.chen@example.com"]);
     assert.equal(emails[1].payload.subject, "Your inquiry has been received - Pictorial Alchemy");
     assert.equal(typeof emails[1].payload.html, "string");
     assert.equal(typeof emails[1].payload.text, "string");
+    assert.equal(emails[1].payload.attachments, undefined);
+    assert.equal(emails[1].payload.html.includes("Add to Calendar"), false);
     assert.equal(calls[0].href.includes("siteverify"), true);
   });
 
