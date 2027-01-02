@@ -1,6 +1,7 @@
 // Shared inquiry handler for Pages Functions and the Worker.
 // Field names must stay: session, desireddate, name, phone, email, message.
 import { consumeLimit, limitKey, clientIp } from "./rate-limit.js";
+import { buildOwnerNotification, buildVisitorConfirmation } from "./inquiry-email.js";
 
 const PRODUCTION_HOSTS = new Set(["pictorialalchemy.com", "www.pictorialalchemy.com"]);
 const SESSIONS = new Set([
@@ -202,7 +203,7 @@ export async function handleInquiry(request, env, waitUntil) {
     );
     if (!recipientLimit.ok) return limited(recipientLimit);
 
-    const sendEmail = (to, subject, text, replyTo) => fetch("https://api.resend.com/emails", {
+    const sendEmail = (to, subject, text, html, replyTo) => fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + env.RESEND_API_KEY,
@@ -213,27 +214,29 @@ export async function handleInquiry(request, env, waitUntil) {
         to: [to],
         subject,
         text,
+        html,
         ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     });
 
+    const ownerEmail = buildOwnerNotification({ name, email, phone, session, desireddate, message });
     const sent = await sendEmail(
       "Novalex1016@icloud.com",
       "New Inquiry - " + session + " - " + name,
-      "New inquiry from pictorialalchemy.com\n\nName: " + name + "\nEmail: " + email +
-      "\nPhone: " + phone + "\nSession Type: " + session + "\nDesired Date: " + desireddate +
-      "\n\nMessage:\n" + message,
+      ownerEmail.text,
+      ownerEmail.html,
       email
     );
     if (!sent.ok) {
       return reply({ error: "Could not send your inquiry. Please try again or call (956) 534-6057." }, 502);
     }
 
+    const visitorEmail = buildVisitorConfirmation({ name, session, desireddate });
     const confirmation = sendEmail(
       email,
       "Your inquiry has been received - Pictorial Alchemy",
-      "Thank you for reaching out!\n\nI received your inquiry for a " + session +
-      " session on " + desireddate + " and will be in touch within 48 hours.\n\nLooking forward to connecting,\nPictorial Alchemy\npictorialalchemy.com"
+      visitorEmail.text,
+      visitorEmail.html
     ).catch(() => null);
 
     if (typeof waitUntil === "function") waitUntil(confirmation);

@@ -25,8 +25,10 @@ Set the `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` secrets on the Pages project
 Run the inquiry and admin hardening tests with:
 
 ```bash
-node --experimental-detect-module --test shared/security.test.js
+node --experimental-detect-module --test shared/security.test.js shared/inquiry-email.test.js
 ```
+
+Inquiry emails are sent as HTML with a plain-text fallback. Visitor-supplied values are escaped in the HTML templates in `shared/inquiry-email.js`.
 
 ## Theme
 
