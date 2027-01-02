@@ -1350,7 +1350,9 @@ footer {
   border: 0.5px solid #d4a853;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
   border-radius: 4px;
-  overflow: hidden;
+  max-height: calc(100vh - 170px);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .inquiry-modal.open { display: block; }
@@ -1474,7 +1476,7 @@ footer {
   .contact-page .contact-row { flex-direction: column; gap: 4px; }
   .contact-page .contact-label,
   .contact-page .contact-value { text-align: center; min-width: unset; }
-  .inquiry-modal { width: calc(100vw - 24px); right: 12px; bottom: 130px; }
+  .inquiry-modal { width: calc(100vw - 24px); right: 12px; bottom: 130px; max-height: calc(100vh - 150px); }
   .inquiry-fab { right: 12px; bottom: 80px; }
   .lightbox { padding: 56px 16px; }
 }
